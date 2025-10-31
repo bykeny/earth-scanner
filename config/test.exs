@@ -1,10 +1,6 @@
 import Config
 
 # Configure your database
-#
-# The MIX_TEST_PARTITION environment variable can be used
-# to provide built-in test partitioning in CI environment.
-# Run `mix help test` for more information.
 config :earthscanner, Earthscanner.Repo,
   username: "postgres",
   password: "postgres",
@@ -35,3 +31,13 @@ config :phoenix, :plug_init_mode, :runtime
 # Enable helpful, but potentially expensive runtime checks
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
+
+# ✅ WhiteBread BDD Configuration
+config :white_bread,
+  storytellers: [WhiteBread.Storyteller.Steps],
+  test_framework: WhiteBread.TestFramework
+
+# ✅ Hound Browser Testing Configuration (as requested)
+config :hound, driver: "chrome"
+config :hound, browser: "chrome_headless"
+config :hound, js_errors: false
