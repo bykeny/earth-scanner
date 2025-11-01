@@ -1,0 +1,33 @@
+image: elixir:1.18.4
+
+services:
+  - postgres:16
+
+variables:
+  POSTGRES_DB: earthscanner_test
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+  POSTGRES_HOST: postgres
+  MIX_ENV: test
+
+cache:
+  paths:
+    - deps/
+    - _build/
+
+stages:
+  - test
+
+before_script:
+  - mix local.hex --force
+  - mix local.rebar --force
+  - mix deps.get --only test
+  - mix compile
+
+test:
+  stage: test
+  script:
+    - mix ecto.create
+    - mix ecto.migrate
+    - mix test
+  coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
