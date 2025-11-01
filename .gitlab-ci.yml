@@ -9,6 +9,7 @@ variables:
   POSTGRES_PASSWORD: postgres
   POSTGRES_HOST: postgres
   MIX_ENV: test
+  POOL_SIZE: 2
 
 cache:
   paths:
