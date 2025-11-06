@@ -19,9 +19,8 @@ defmodule EarthscannerWeb.Router do
 
     get "/", PageController, :home
 
-    get  "/register", RegistrationController, :new
+    get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
-
   end
 
   # Other scopes may use custom stacks.

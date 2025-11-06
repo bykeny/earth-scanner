@@ -26,16 +26,29 @@ defmodule Earthscanner.Accounts.User do
   def changeset(user, attrs) do
     user
     |> cast(attrs, [
-      :username, :password, :name, :last_name, :email,
-      :birthdate, :nationality, :address, :phone, :role
+      :username,
+      :password,
+      :name,
+      :last_name,
+      :email,
+      :birthdate,
+      :nationality,
+      :address,
+      :phone,
+      :role
     ])
     |> validate_required([:username, :password, :email, :phone, :role])
     |> validate_length(:password, min: 8)
     |> validate_length(:username, min: 3, max: 20)
-    |> validate_format(:username, @username_regex, message: "allows letters, digits, dot, underscore")
+    |> validate_format(:username, @username_regex,
+      message: "allows letters, digits, dot, underscore"
+    )
     |> validate_format(:email, @email_regex, message: "must be a valid email")
     |> validate_format(:phone, @phone_regex, message: "must be a valid phone number")
-    |> unique_constraint(:username, name: :users_username_index, message: "has already been taken")
+    |> unique_constraint(:username,
+      name: :users_username_index,
+      message: "has already been taken"
+    )
     |> unique_constraint(:email, message: "email has already been registered")
     |> validate_birthdate()
     |> put_password_hash()
@@ -49,7 +62,9 @@ defmodule Earthscanner.Accounts.User do
 
   defp validate_birthdate(changeset) do
     case get_field(changeset, :birthdate) do
-      nil -> changeset
+      nil ->
+        changeset
+
       birthdate ->
         if Date.compare(birthdate, Date.utc_today()) == :gt do
           add_error(changeset, :birthdate, "cannot be a future date")

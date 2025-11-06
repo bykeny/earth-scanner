@@ -68,9 +68,10 @@ defmodule Earthscanner.MixProject do
       {:bandit, "~> 1.5"},
       {:pbkdf2_elixir, "~> 2.0"},
 
-       # BDD testing
+      # BDD testing
+      {:gherkin, "~> 1.5.0", override: true, only: :test},
       {:white_bread, "~> 4.1", only: :test},
-      {:hound, "~> 1.1", only: :test},
+      {:hound, "~> 1.1", only: :test}
     ]
   end
 

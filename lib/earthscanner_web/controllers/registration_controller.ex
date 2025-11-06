@@ -3,14 +3,16 @@ defmodule EarthscannerWeb.RegistrationController do
 
   alias Earthscanner.Accounts
   alias Earthscanner.Accounts.User
-  import Phoenix.Component, only: [to_form: 1]   # ✅ add this import
+  # ✅ add this import
+  import Phoenix.Component, only: [to_form: 1]
 
   def new(conn, _params) do
     changeset = Accounts.change_user(%User{})
 
     render(conn, :new,
       page_title: "Register",
-      form: to_form(changeset)                   # ✅ assign @form, not @changeset
+      # ✅ assign @form, not @changeset
+      form: to_form(changeset)
     )
   end
 
@@ -27,7 +29,8 @@ defmodule EarthscannerWeb.RegistrationController do
         |> put_flash(:error, "Registration failed. Please check errors below.")
         |> render(:new,
           page_title: "Register",
-          form: to_form(changeset)               # ✅ again convert to form here
+          # ✅ again convert to form here
+          form: to_form(changeset)
         )
     end
   end
