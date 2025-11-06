@@ -65,7 +65,12 @@ defmodule Earthscanner.MixProject do
       {:gettext, "~> 0.26"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:pbkdf2_elixir, "~> 2.0"},
+
+       # BDD testing
+      {:white_bread, "~> 4.1", only: :test},
+      {:hound, "~> 1.1", only: :test},
     ]
   end
 
