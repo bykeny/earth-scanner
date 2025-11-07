@@ -8,6 +8,7 @@ defmodule EarthscannerWeb.Router do
     plug :put_root_layout, html: {EarthscannerWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug EarthscannerWeb.Plugs.UserAuth
   end
 
   pipeline :api do
@@ -21,6 +22,12 @@ defmodule EarthscannerWeb.Router do
 
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
+
+    # Placeholder routes for navigation (required for links to work)
+    get "/login", RegistrationController, :home  # temporary
+    delete "/logout", RegistrationController, :home  # temporary
+
+    # Later: replace with real AuthController
   end
 
   # Other scopes may use custom stacks.

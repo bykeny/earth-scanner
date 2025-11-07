@@ -103,3 +103,303 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+/* ===== GLOBAL RESET & ACCESSIBILITY ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ===== BRAND IDENTITY ===== */
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-acronym {
+  font-size: 1.75rem;
+  color: #1E40AF;
+}
+
+.brand-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1E40AF;
+  letter-spacing: -0.5px;
+}
+
+/* Hero Branding */
+.hero h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+
+.highlight {
+  color: #059669; /* Eco green accent */
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 2rem;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Hamburger Button (Mobile Only) */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamburger-line {
+  width: 25px;
+  height: 3px;
+  background-color: #1E40AF;
+  margin: 3px 0;
+  border-radius: 2px;
+}
+
+/* Navigation Links */
+.navbar-links {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Link & Text Base */
+.navbar-links a,
+.navbar-links span {
+  color: #1F2937;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Hover & Focus */
+.navbar-links a:hover,
+.navbar-links a:focus,
+.navbar-links span:hover {
+  background-color: #f0f9ff;
+  color: #1E40AF;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.navbar-links a:focus {
+  outline-color: #3B82F6;
+}
+
+/* Primary Buttons: Login / Register */
+.navbar-links a[href="/login"],
+.navbar-links a[href="/register"] {
+  background-color: #1E40AF;
+  color: white;
+  font-weight: 600;
+  padding: 0.6rem 1.25rem;
+}
+
+.navbar-links a[href="/login"]:hover,
+.navbar-links a[href="/register"]:hover,
+.navbar-links a[href="/login"]:focus,
+.navbar-links a[href="/register"]:focus {
+  background-color: #1D4ED8;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(30, 64, 175, 0.3);
+}
+
+/* Alert Button: Logout */
+.navbar-links a[href="/logout"] {
+  background-color: #fee2e2;
+  color: #DC2626;
+  font-weight: 600;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid #fecaca;
+}
+
+.navbar-links a[href="/logout"]:hover,
+.navbar-links a[href="/logout"]:focus {
+  background-color: #fecaca;
+  color: #B91C1C;
+  border-color: #fca5a5;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+/* Tablet: 768px – 1024px */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .navbar {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .brand-name {
+    font-size: 1.4rem;
+  }
+
+  .navbar-links a,
+  .navbar-links span {
+    font-size: 0.95rem;
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* ===== MOBILE NAVBAR ===== */
+@media (max-width: 767px) {
+  .navbar {
+    flex-direction: column;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .navbar-brand {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* Hamburger */
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+  }
+
+  .hamburger:hover {
+    background-color: #f0f9ff;
+  }
+
+  .hamburger-line {
+    width: 24px;
+    height: 2px;
+    background-color: #1E40AF;
+    margin: 3px 0;
+    border-radius: 2px;
+    transition: transform 0.3s cubic-bezier(0.55, 0.09, 0.22, 0.95),
+                opacity 0.2s ease,
+                background-color 0.2s ease;
+  }
+
+  /* Animated menu container — CLOSED STATE */
+  .navbar-links {
+    width: 100%;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+
+    /* Start fully hidden & zero height */
+    max-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    padding: 0;
+    margin-top: 0;
+    transform: translateY(-10px);
+
+    transition: 
+      max-height 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+      opacity 0.25s cubic-bezier(0.33, 1, 0.68, 1),
+      transform 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+      visibility 0.3s ease,
+      padding 0.2s ease,
+      margin-top 0.2s ease;
+  }
+
+  /* OPEN STATE */
+  .navbar-links.show {
+    max-height: 300px; /* Adjust if needed */
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    padding: 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Links inside */
+  .navbar-links a,
+  .navbar-links span {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.85rem 0;
+    font-size: 1.05rem;
+    text-align: left;
+    border-bottom: 1px solid #f3f4f6;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .navbar-links a:last-child,
+  .navbar-links span:last-child {
+    border-bottom: none;
+  }
+
+  /* Buttons */
+  .navbar-links a[href="/login"],
+  .navbar-links a[href="/register"],
+  .navbar-links a[href="/logout"] {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    background-color: #1E40AF;
+    color: white;
+    border-radius: 10px;
+    border: none;
+    margin-top: 0.6rem;
+    font-weight: 600;
+  }
+
+  .navbar-links a[href="/logout"] {
+    background-color: #fee2e2;
+    color: #DC2626;
+  }
+
+  /* Hamburger → X animation */
+  .hamburger.active .hamburger-line:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+    background-color: #DC2626;
+  }
+
+  .hamburger.active .hamburger-line:nth-child(2) {
+    opacity: 0;
+  }
+
+  .hamburger.active .hamburger-line:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+    background-color: #DC2626;
+  }
+}

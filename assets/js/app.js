@@ -81,3 +81,40 @@ if (process.env.NODE_ENV === "development") {
   })
 }
 
+// Mobile menu toggle
+window.toggleMobileMenu = function() {
+  const navLinks = document.getElementById("nav-links");
+  const hamburger = document.querySelector(".hamburger");
+
+  if (!navLinks || !hamburger) return;
+
+  // Toggle state
+  const isOpen = navLinks.classList.contains("show");
+  navLinks.classList.toggle("show", !isOpen);
+  hamburger.classList.toggle("active", !isOpen);
+
+  // Close on outside click
+  if (!isOpen) {
+    document.addEventListener("click", function handleOutsideClick(event) {
+      const isClickInside = navLinks.contains(event.target) || hamburger.contains(event.target);
+      if (!isClickInside) {
+        navLinks.classList.remove("show");
+        hamburger.classList.remove("active");
+        document.removeEventListener("click", handleOutsideClick); // Clean up
+      }
+    });
+  }
+};
+
+// Close menu when clicking outside
+function handleOutsideClick(event) {
+  const navLinks = document.getElementById("nav-links");
+  const hamburger = document.querySelector(".hamburger");
+  if (navLinks && hamburger) {
+    const isClickInside = navLinks.contains(event.target) || hamburger.contains(event.target);
+    if (!isClickInside) {
+      navLinks.classList.remove("show");
+      hamburger.classList.remove("active");
+    }
+  }
+}

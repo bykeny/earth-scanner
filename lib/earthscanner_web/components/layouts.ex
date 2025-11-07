@@ -143,4 +143,36 @@ defmodule EarthscannerWeb.Layouts do
     </div>
     """
   end
+
+  # Navigation bar component
+  def navbar(assigns) do
+    ~H"""
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <div class="brand-logo">
+          <span class="brand-acronym">🌍</span>
+          <span class="brand-name">EarthScanner</span>
+        </div>
+        <!-- Hamburger button (mobile only) -->
+        <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="navbar-links" id="nav-links">
+        <%= if @current_user do %>
+          <span>Hello, <%= @current_user.username %>!</span>
+          <.link navigate={~p"/profile"}>My Account</.link>
+          <.link href={~p"/logout"} method="delete">Logout</.link>
+        <% else %>
+          <.link navigate={~p"/login"}>Login</.link>
+          <.link navigate={~p"/register"}>Register</.link>
+        <% end %>
+      </div>
+    </nav>
+    """
+  end
 end
