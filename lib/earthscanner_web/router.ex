@@ -20,14 +20,16 @@ defmodule EarthscannerWeb.Router do
 
     get "/", PageController, :home
 
+    # FR-01: User Registration
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
 
-    # Placeholder routes for navigation (required for links to work)
-    get "/login", RegistrationController, :home  # temporary
-    delete "/logout", RegistrationController, :home  # temporary
+    # FR-02: User Login
+    get "/login", SessionController, :new
+    post "/login", SessionController, :create
 
-    # Later: replace with real AuthController
+    # FR-03: User Logout
+    delete "/logout", SessionController, :delete
   end
 
   # Other scopes may use custom stacks.
