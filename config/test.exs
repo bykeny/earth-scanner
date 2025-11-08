@@ -12,9 +12,9 @@ config :earthscanner, Earthscanner.Repo,
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :earthscanner, EarthscannerWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
+  http: [ip: {127, 0, 0, 1}, port: 4000],
   secret_key_base: "8yi0Cy4MiK8LRV4qa+csnwZcjrZbC1LQmCxGFJlFJ80KNPDOP+XgkI6HhLTlnnR+",
-  server: false
+  server: true
 
 # In test we don't send emails
 config :earthscanner, Earthscanner.Mailer, adapter: Swoosh.Adapters.Test
