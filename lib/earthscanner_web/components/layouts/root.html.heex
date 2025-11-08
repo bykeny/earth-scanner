@@ -7,10 +7,10 @@
     <.live_title default="Earthscanner" suffix=" · Phoenix Framework">
       {assigns[:page_title]}
     </.live_title>
-     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
-    
+
     <script>
       (() => {
         const setTheme = (theme) => {
@@ -31,11 +31,11 @@
       })();
     </script>
   </head>
-  
+
   <body>
     <.navbar current_user={@current_user} />
     <main class="main-content">
-      <%= @inner_content %>
+      {@inner_content}
     </main>
   </body>
 </html>

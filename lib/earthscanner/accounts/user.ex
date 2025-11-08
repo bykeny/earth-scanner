@@ -3,6 +3,8 @@ defmodule Earthscanner.Accounts.User do
   import Ecto.Changeset
   alias Pbkdf2
 
+  @derive {Jason.Encoder, except: [:password, :password_hash, :__meta__]}
+
   schema "users" do
     field :username, :string
     field :password, :string, virtual: true
@@ -38,7 +40,7 @@ defmodule Earthscanner.Accounts.User do
       :role
     ])
     |> validate_required([:username, :password, :email, :phone, :role])
-    |> validate_length(:password, min: 8)
+    |> validate_length(:password, min: 8, max: 128)
     |> validate_length(:username, min: 3, max: 20)
     |> validate_format(:username, @username_regex,
       message: "allows letters, digits, dot, underscore"

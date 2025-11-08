@@ -160,11 +160,11 @@ defmodule EarthscannerWeb.Layouts do
           <span class="hamburger-line"></span>
         </button>
       </div>
-
-      <!-- Navigation Links -->
+      
+    <!-- Navigation Links -->
       <div class="navbar-links" id="nav-links">
         <%= if @current_user do %>
-          <span>Hello, <%= @current_user.username %>!</span>
+          <span>Hello, {@current_user.username}!</span>
           <.link navigate={~p"/profile"}>My Account</.link>
           <.link href={~p"/logout"} method="delete">Logout</.link>
         <% else %>
