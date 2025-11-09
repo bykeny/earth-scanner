@@ -31,6 +31,8 @@ defmodule EarthscannerWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :current_path, :string, default: ""
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -146,27 +148,27 @@ defmodule EarthscannerWeb.Layouts do
 
   # Navigation bar component
   def navbar(assigns) do
-    ~H"""
-    <nav class="navbar flex items-center justify-between px-8 py-3 bg-white shadow">
-      <!-- Left Section: Logo + Admin Links -->
-      <div class="flex items-center space-x-10">
-        <!-- Logo -->
-        <div class="brand-logo flex items-center space-x-2">
-          <span class="text-2xl">🌍</span>
-          <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
-        </div>
-        
-    <!-- Admin Navigation (only for admins) -->
-        <%= if @current_user && @current_user.role == "admin" do %>
-          <div class="flex items-center space-x-6 ml-6">
-            <.link navigate={~p"/admin/trips"} class="nav-link">My Trips</.link>
-            <.link navigate={~p"/admin/trips/new"} class="nav-link">Create Trip</.link>
-            <.link navigate={~p"/admin/trips/future"} class="nav-link">Future Trips</.link>
-            <.link navigate={~p"/admin/trips/past"} class="nav-link">Past Trips</.link>
-          </div>
-        <% end %>
+  ~H"""
+  <nav class="navbar flex items-center justify-between px-8 py-3 bg-white shadow">
+    <!-- Left Section: Logo + Admin Links -->
+    <div class="flex items-center space-x-10">
+      <!-- Logo -->
+      <div class="brand-logo flex items-center space-x-2">
+        <span class="text-2xl">🌍</span>
+        <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
       </div>
-      
+
+      <!-- Admin Navigation (only for admins) -->
+      <%= if @current_user && @current_user.role == "admin" do %>
+        <div class="flex items-center space-x-6 ml-6">
+          <.link navigate={~p"/admin/trips"} class="nav-link">My Trips</.link>
+          <.link navigate={~p"/admin/trips/new"} class="nav-link">Create Trip</.link>
+          <.link navigate={~p"/admin/trips/future"} class="nav-link">Future Trips</.link>
+          <.link navigate={~p"/admin/trips/past"} class="nav-link">Past Trips</.link>
+        </div>
+      <% end %>
+    </div>
+
     <!-- Right Section: Auth Links -->
       <div class="flex items-center space-x-5">
         <%= if @current_user do %>
@@ -179,29 +181,31 @@ defmodule EarthscannerWeb.Layouts do
         <% end %>
       </div>
 
-      <style>
-        .nav-link {
-          font-weight: 600;
-          color: #374151;
-          text-decoration: none;
-          transition: color 0.2s ease;
-        }
-        .nav-link:hover {
-          color: #2563eb; /* indigo-600 */
-        }
-        .logout-btn {
-          background-color: #f87171;
-          color: white;
-          padding: 0.3rem 0.8rem;
-          border-radius: 0.4rem;
-          font-weight: 600;
-          transition: background-color 0.2s ease;
-        }
-        .logout-btn:hover {
-          background-color: #ef4444; /* darker red */
-        }
-      </style>
-    </nav>
-    """
-  end
+    <style>
+      .nav-link {
+        font-weight: 600;
+        color: #374151;
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .nav-link:hover {
+        color: #2563eb; /* indigo-600 */
+      }
+      .logout-btn {
+        background-color: #f87171;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 0.4rem;
+        font-weight: 600;
+        transition: background-color 0.2s ease;
+      }
+      .logout-btn:hover {
+        background-color: #ef4444; /* darker red */
+      }
+    </style>
+  </nav>
+  """
+end
+
+
 end

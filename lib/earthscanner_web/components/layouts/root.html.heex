@@ -33,7 +33,9 @@
   </head>
 
   <body>
-    <.navbar current_user={@current_user} />
+    <.navbar 
+      current_user={@current_user} 
+      current_path={@conn.request_path} />
     <main class="main-content">
       {@inner_content}
     </main>
