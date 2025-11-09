@@ -15,35 +15,33 @@ defmodule EarthscannerWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # ✅ Admin routes should be outside of the pipeline blocks
+  scope "/admin", EarthscannerWeb.Admin, as: :admin do
+    pipe_through :browser
+
+    get "/trips", TripController, :index
+    get "/trips/new", TripController, :new
+    get "/trips/future", TripController, :future
+    get "/trips/past", TripController, :past
+  end
+
+  # ✅ Public routes
   scope "/", EarthscannerWeb do
     pipe_through :browser
 
     get "/", PageController, :home
 
-    # FR-01: User Registration
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
 
-    # FR-02: User Login
     get "/login", SessionController, :new
     post "/login", SessionController, :create
 
-    # FR-03: User Logout
     delete "/logout", SessionController, :delete
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", EarthscannerWeb do
-  #   pipe_through :api
-  # end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
+  # ✅ Dev-only routes
   if Application.compile_env(:earthscanner, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do
