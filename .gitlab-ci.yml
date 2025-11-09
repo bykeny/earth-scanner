@@ -39,6 +39,7 @@ format:
     - main
     - dev
 
+<<<<<<< HEAD
 # Compilation warnings check
 compile:
   stage: lint
@@ -51,6 +52,8 @@ compile:
     - main
     - dev
 
+=======
+>>>>>>> 516eaf6a0f58669bbbfe3072f284444dfadbecb7
 # Unused dependencies check
 deps_unused:
   stage: lint
