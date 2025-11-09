@@ -11,13 +11,16 @@ defmodule EarthscannerWeb.Router do
     plug EarthscannerWeb.Plugs.UserAuth
   end
 
+  pipeline :require_admin do
+    plug EarthscannerWeb.Plugs.RequireAdmin
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
 
-  # ✅ Admin routes should be outside of the pipeline blocks
   scope "/admin", EarthscannerWeb.Admin, as: :admin do
-    pipe_through :browser
+    pipe_through [:browser, :require_admin]
 
     get "/trips", TripController, :index
     get "/trips/new", TripController, :new
@@ -25,7 +28,6 @@ defmodule EarthscannerWeb.Router do
     get "/trips/past", TripController, :past
   end
 
-  # ✅ Public routes
   scope "/", EarthscannerWeb do
     pipe_through :browser
 
@@ -40,7 +42,6 @@ defmodule EarthscannerWeb.Router do
     delete "/logout", SessionController, :delete
   end
 
-  # ✅ Dev-only routes
   if Application.compile_env(:earthscanner, :dev_routes) do
     import Phoenix.LiveDashboard.Router
 
