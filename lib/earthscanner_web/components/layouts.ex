@@ -161,10 +161,28 @@ defmodule EarthscannerWeb.Layouts do
       <!-- Admin Navigation (only for admins) -->
       <%= if @current_user && @current_user.role == "admin" do %>
         <div class="flex items-center space-x-6 ml-6">
-          <.link navigate={~p"/admin/trips"} class="nav-link">My Trips</.link>
-          <.link navigate={~p"/admin/trips/new"} class="nav-link">Create Trip</.link>
-          <.link navigate={~p"/admin/trips/future"} class="nav-link">Future Trips</.link>
-          <.link navigate={~p"/admin/trips/past"} class="nav-link">Past Trips</.link>
+          <.link navigate={~p"/admin/trips"}
+                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips") &&
+                                        !String.contains?(@current_path, "/new") &&
+                                        !String.contains?(@current_path, "/future") &&
+                                        !String.contains?(@current_path, "/past"), do: "active"}"}>
+            My Trips
+          </.link>
+
+          <.link navigate={~p"/admin/trips/new"}
+                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/new"), do: "active"}"}>
+            Create Trip
+          </.link>
+
+          <.link navigate={~p"/admin/trips/future"}
+                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/future"), do: "active"}"}>
+            Future Trips
+          </.link>
+
+          <.link navigate={~p"/admin/trips/past"}
+                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/past"), do: "active"}"}>
+            Past Trips
+          </.link>
         </div>
       <% end %>
     </div>
@@ -201,6 +219,24 @@ defmodule EarthscannerWeb.Layouts do
       }
       .logout-btn:hover {
         background-color: #ef4444; /* darker red */
+      }
+
+      .nav-link {
+        font-weight: 600;
+        color: #374151;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-bottom: 2px solid transparent;
+        padding-bottom: 3px;
+      }
+
+      .nav-link:hover {
+        color: #2563eb; /* indigo-600 */
+      }
+
+      .nav-link.active {
+        color: #2563eb;
+        font-weight: 700;
       }
     </style>
   </nav>
