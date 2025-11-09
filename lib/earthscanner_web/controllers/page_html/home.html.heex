@@ -13,18 +13,16 @@
             <.link navigate={~p"/register"} class="btn btn-primary">Create Free Account</.link>
             <.link navigate={~p"/login"} class="btn btn-secondary">Log In</.link>
           </div>
-
         <% @current_user.role == "admin" -> %>
           <!-- Admins see no search button -->
           <p class="text-gray-500 mt-3"></p>
-
         <% true -> %>
           <!-- Regular users -->
           <.link navigate={~p"/search"} class="btn btn-primary">Start Searching Trips</.link>
       <% end %>
     </div>
     
-    <!-- Right: Feature Cards -->
+<!-- Right: Feature Cards -->
     <div class="hero-features">
       <div class="feature-card">
         <div class="feature-icon">🌍</div>
