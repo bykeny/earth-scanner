@@ -8,7 +8,12 @@ defmodule EarthscannerWeb.Endpoint do
     store: :cookie,
     key: "_earthscanner_key",
     signing_salt: "mZSK9bXi",
-    same_site: "Lax"
+    same_site: "Lax",
+    # Session timeout: 30 minutes (1800 seconds)
+    max_age: 1800,
+    # Security flags
+    http_only: true
+    # secure: true will be set in production via runtime config
   ]
 
   socket "/live", Phoenix.LiveView.Socket,

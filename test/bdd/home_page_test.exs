@@ -7,4 +7,3 @@ defmodule Earthscanner.BDD.HomePageTest do
     assert true
   end
 end
-
