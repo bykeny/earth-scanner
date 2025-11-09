@@ -17,6 +17,8 @@ cache:
     - _build/
 
 stages:
+  - lint
+  - security
   - test
 
 before_script:
@@ -25,10 +27,89 @@ before_script:
   - mix deps.get --only test
   - mix compile
 
+# Code formatting check
+format:
+  stage: lint
+  script:
+    - echo "Checking code formatting..."
+    - mix format --check-formatted
+  allow_failure: false
+  only:
+    - merge_requests
+    - main
+    - dev
+
+# Compilation warnings check
+compile:
+  stage: lint
+  script:
+    - echo "Checking for compilation warnings..."
+    - mix compile --warnings-as-errors
+  allow_failure: false
+  only:
+    - merge_requests
+    - main
+    - dev
+
+# Unused dependencies check
+deps_unused:
+  stage: lint
+  script:
+    - echo "Checking for unused dependencies..."
+    - mix deps.unlock --check-unused
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+    - dev
+
+# Security tests - run security-specific tests
+security_tests:
+  stage: security
+  script:
+    - mix ecto.create
+    - mix ecto.migrate
+    - echo "Running security tests..."
+    - mix test test/earthscanner_web/security_test.exs
+    - mix test test/earthscanner/accounts_test.exs
+  allow_failure: false
+  only:
+    - merge_requests
+    - main
+    - dev
+
+# Full test suite
 test:
   stage: test
   script:
     - mix ecto.create
     - mix ecto.migrate
+    - echo "Running full test suite..."
     - mix test
   coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
+  artifacts:
+    reports:
+      junit: _build/test/lib/earthscanner/test-junit-report.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    paths:
+      - cover/
+      - _build/test/lib/earthscanner/
+    expire_in: 30 days
+
+# Test with coverage report
+test:coverage:
+  stage: test
+  script:
+    - mix ecto.create
+    - mix ecto.migrate
+    - mix test --cover
+  coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
+  artifacts:
+    paths:
+      - cover/
+    expire_in: 30 days
+  only:
+    - main
+    - dev
