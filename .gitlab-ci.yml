@@ -34,10 +34,6 @@ format:
     - echo "Checking code formatting..."
     - mix format --check-formatted
   allow_failure: false
-  only:
-    - merge_requests
-    - main
-    - dev
 
 # Security tests - run security-specific tests
 security_tests:
@@ -49,10 +45,6 @@ security_tests:
     - mix test test/earthscanner_web/security_test.exs
     - mix test test/earthscanner/accounts_test.exs
   allow_failure: false
-  only:
-    - merge_requests
-    - main
-    - dev
 
 # Full test suite
 test:
