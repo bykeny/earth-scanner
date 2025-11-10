@@ -208,3 +208,17 @@ Parameters: %{"user" => %{"username" => "john", "password" => "[FILTERED]"}}
 mix test test/earthscanner/accounts_test.exs
 # 25 tests, 0 failures
 ```
+
+# Route Authorization Matrix
+
+| Route | Controller | Access Level | Plugs Applied | Notes |
+|--------|-------------|---------------|----------------|--------|
+| `/` | PageController.home | Public | None | Landing page |
+| `/login` | SessionController.new | Public | None | Login form |
+| `/register` | RegistrationController.new | Public | None | User registration |
+| `/profile` | ProfileController.show | Authenticated User | require_authentication | Redirects guests |
+| `/dashboard` | DashboardController.index | Authenticated User | require_authentication | Main user area |
+| `/admin/trips` | Admin.TripController.index | Admin | require_authentication, require_admin | Admin only |
+| `/admin/trips/new` | Admin.TripController.new | Admin | require_authentication, require_admin | Admin only |
+| `/admin/trips/future` | Admin.TripController.future | Admin | require_authentication, require_admin | Admin only |
+| `/admin/trips/past` | Admin.TripController.past | Admin | require_authentication, require_admin | Admin only |
