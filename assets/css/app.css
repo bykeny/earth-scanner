@@ -372,6 +372,7 @@ body {
     flex-direction: column;
     padding: 1rem;
     gap: 1rem;
+    position: relative;
   }
 
   .navbar-brand {
@@ -382,6 +383,9 @@ body {
 
   /* Hamburger */
   .hamburger {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
     display: flex;
     flex-direction: column;
     background: none;
