@@ -57,4 +57,38 @@ defmodule EarthscannerWeb.Plugs.UserAuth do
       |> halt()
     end
   end
+
+  def require_owner(conn, resource_owner_id) do
+    current_user = conn.assigns[:current_user]
+
+    cond do
+      is_nil(current_user) ->
+        conn
+        |> put_flash(:error, "You must be logged in to access this page.")
+        |> redirect(to: "/login")
+        |> halt()
+
+      current_user.role == "admin" ->
+        # Admins can access only their own trips
+        if resource_owner_id == current_user.id do
+          conn
+        else
+          conn
+          |> put_flash(:error, "You are not authorized to access this trip.")
+          |> redirect(to: "/admin/trips")
+          |> halt()
+        end
+
+      true ->
+        # Regular users can access only their own bookings
+        if resource_owner_id == current_user.id do
+          conn
+        else
+          conn
+          |> put_flash(:error, "You are not authorized to access this booking.")
+          |> redirect(to: "/")
+          |> halt()
+        end
+    end
+  end
 end
