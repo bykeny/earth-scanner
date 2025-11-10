@@ -207,7 +207,6 @@ defmodule EarthscannerWeb.Layouts do
 
         <%= if @current_user do %>
           <span class="text-gray-700">Hello, {@current_user.username}!</span>
-          <.link navigate={~p"/profile"} class="nav-link">My Account</.link>
           <.link href={~p"/logout"} method="delete" class="logout-btn">Logout</.link>
         <% else %>
           <.link navigate={~p"/login"} class="nav-link">Login</.link>
