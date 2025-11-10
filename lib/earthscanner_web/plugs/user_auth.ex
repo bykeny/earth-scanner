@@ -69,7 +69,6 @@ defmodule EarthscannerWeb.Plugs.UserAuth do
         |> halt()
 
       current_user.role == "admin" ->
-        # Admins can access only their own trips
         if resource_owner_id == current_user.id do
           conn
         else
@@ -80,7 +79,6 @@ defmodule EarthscannerWeb.Plugs.UserAuth do
         end
 
       true ->
-        # Regular users can access only their own bookings
         if resource_owner_id == current_user.id do
           conn
         else
@@ -89,6 +87,30 @@ defmodule EarthscannerWeb.Plugs.UserAuth do
           |> redirect(to: "/")
           |> halt()
         end
+    end
+  end
+
+  def require_regular_user(conn, _opts) do
+    current_user = conn.assigns[:current_user]
+
+    cond do
+      is_nil(current_user) ->
+        conn
+        |> put_flash(:error, "You must be logged in to access this page.")
+        |> redirect(to: "/login")
+        |> halt()
+
+      current_user.role == "admin" ->
+        conn
+        |> put_flash(
+          :error,
+          "Administrators cannot book trips. Please use the admin panel instead."
+        )
+        |> redirect(to: "/admin/trips")
+        |> halt()
+
+      true ->
+        conn
     end
   end
 end

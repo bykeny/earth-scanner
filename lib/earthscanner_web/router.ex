@@ -15,6 +15,14 @@ defmodule EarthscannerWeb.Router do
     plug EarthscannerWeb.Plugs.RequireAdmin
   end
 
+  pipeline :require_authentication do
+    plug EarthscannerWeb.Plugs.UserAuth, :require_authentication
+  end
+
+  pipeline :require_regular_user do
+    plug EarthscannerWeb.Plugs.UserAuth, :require_regular_user
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -53,5 +61,13 @@ defmodule EarthscannerWeb.Router do
       live_dashboard "/dashboard", metrics: EarthscannerWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
+  end
+
+  scope "/bookings", EarthscannerWeb do
+    pipe_through [:browser, :require_authentication, :require_regular_user]
+
+    get "/", BookingController, :index
+    get "/new/:trip_id", BookingController, :new
+    post "/create", BookingController, :create
   end
 end
