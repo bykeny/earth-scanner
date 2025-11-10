@@ -44,17 +44,17 @@ defmodule EarthscannerWeb.Layouts do
           <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
         </a>
       </div>
-
+      
       <div class="flex-none">
         <ul class="flex flex-column px-1 space-x-4 items-center">
           <li><a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a></li>
-
+          
           <li>
             <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
           </li>
-
+          
           <li><.theme_toggle /></li>
-
+          
           <li>
             <a href="https://hexdocs.pm/phoenix/overview.html" class="btn btn-primary">
               Get Started <span aria-hidden="true">&rarr;</span>
@@ -67,7 +67,7 @@ defmodule EarthscannerWeb.Layouts do
     <main class="px-4 py-20 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl space-y-4">{render_slot(@inner_block)}</div>
     </main>
-    <.flash_group flash={@flash} />
+     <.flash_group flash={@flash} />
     """
   end
 
@@ -96,7 +96,7 @@ defmodule EarthscannerWeb.Layouts do
         {gettext("Attempting to reconnect")}
         <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
-
+      
       <.flash
         id="server-error"
         kind={:error}
@@ -148,47 +148,63 @@ defmodule EarthscannerWeb.Layouts do
 
   # Navigation bar component
   def navbar(assigns) do
-  ~H"""
-  <nav class="navbar flex items-center justify-between px-8 py-3 bg-white shadow">
-    <!-- Left Section: Logo + Admin Links -->
-    <div class="flex items-center space-x-10">
-      <!-- Logo -->
-      <div class="brand-logo flex items-center space-x-2">
-        <span class="text-2xl">🌍</span>
-        <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
-      </div>
-
-      <!-- Admin Navigation (only for admins) -->
-      <%= if @current_user && @current_user.role == "admin" do %>
-        <div class="flex items-center space-x-6 ml-6">
-          <.link navigate={~p"/admin/trips"}
-                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips") &&
-                                        !String.contains?(@current_path, "/new") &&
-                                        !String.contains?(@current_path, "/future") &&
-                                        !String.contains?(@current_path, "/past"), do: "active"}"}>
-            My Trips
-          </.link>
-
-          <.link navigate={~p"/admin/trips/new"}
-                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/new"), do: "active"}"}>
-            Create Trip
-          </.link>
-
-          <.link navigate={~p"/admin/trips/future"}
-                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/future"), do: "active"}"}>
-            Future Trips
-          </.link>
-
-          <.link navigate={~p"/admin/trips/past"}
-                 class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/past"), do: "active"}"}>
-            Past Trips
-          </.link>
+    ~H"""
+    <nav class="navbar flex items-center justify-between px-8 py-3 bg-white shadow">
+      <!-- Left Section: Logo + Admin Links -->
+      <div class="flex items-center space-x-10">
+        <!-- Logo -->
+        <div class="brand-logo flex items-center space-x-2">
+          <span class="text-2xl">🌍</span>
+          <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
         </div>
-      <% end %>
-    </div>
-
-    <!-- Right Section: Auth Links -->
-      <div class="flex items-center space-x-5">
+        <!-- Quick Search (regular users only) - Desktop -->
+        <%= if @current_user && @current_user.role == "regular" do %>
+          <div class="ml-6 desktop-quick-search"><.quick_search /></div>
+        <% end %>
+        <!-- Admin Navigation (only for admins) -->
+        <%= if @current_user && @current_user.role == "admin" do %>
+          <div class="flex items-center space-x-6 ml-6">
+            <.link
+              navigate={~p"/admin/trips"}
+              class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips") &&
+                                          !String.contains?(@current_path, "/new") &&
+                                          !String.contains?(@current_path, "/future") &&
+                                          !String.contains?(@current_path, "/past"), do: "active"}"}
+            >
+              My Trips
+            </.link>
+            <.link
+              navigate={~p"/admin/trips/new"}
+              class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/new"), do: "active"}"}
+            >
+              Create Trip
+            </.link>
+            <.link
+              navigate={~p"/admin/trips/future"}
+              class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/future"), do: "active"}"}
+            >
+              Future Trips
+            </.link>
+            <.link
+              navigate={~p"/admin/trips/past"}
+              class={"nav-link #{if String.starts_with?(@current_path, "/admin/trips/past"), do: "active"}"}
+            >
+              Past Trips
+            </.link>
+          </div>
+        <% end %>
+      </div>
+      <!-- Hamburger Menu Button (Mobile Only) -->
+      <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+        <span class="hamburger-line"></span> <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      <!-- Mobile Navigation Links -->
+      <div class="navbar-links">
+        <%= if @current_user && @current_user.role == "regular" do %>
+          <div class="mobile-quick-search"><.quick_search /></div>
+        <% end %>
+        
         <%= if @current_user do %>
           <span class="text-gray-700">Hello, {@current_user.username}!</span>
           <.link navigate={~p"/profile"} class="nav-link">My Account</.link>
@@ -198,50 +214,60 @@ defmodule EarthscannerWeb.Layouts do
           <.link navigate={~p"/register"} class="nav-link">Register</.link>
         <% end %>
       </div>
+      
+      <style>
+        .nav-link {
+          font-weight: 600;
+          color: #374151;
+          text-decoration: none;
+          transition: all 0.2s ease;
+          border-bottom: 2px solid transparent;
+          padding-bottom: 3px;
+        }
 
-    <style>
-      .nav-link {
-        font-weight: 600;
-        color: #374151;
-        text-decoration: none;
-        transition: color 0.2s ease;
-      }
-      .nav-link:hover {
-        color: #2563eb; /* indigo-600 */
-      }
-      .logout-btn {
-        background-color: #f87171;
-        color: white;
-        padding: 0.3rem 0.8rem;
-        border-radius: 0.4rem;
-        font-weight: 600;
-        transition: background-color 0.2s ease;
-      }
-      .logout-btn:hover {
-        background-color: #ef4444; /* darker red */
-      }
+        .nav-link:hover {
+          color: #2563eb; /* indigo-600 */
+        }
 
-      .nav-link {
-        font-weight: 600;
-        color: #374151;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        border-bottom: 2px solid transparent;
-        padding-bottom: 3px;
-      }
+        .nav-link.active {
+          color: #2563eb;
+          font-weight: 700;
+        }
 
-      .nav-link:hover {
-        color: #2563eb; /* indigo-600 */
-      }
+        .logout-btn {
+          background-color: #f87171;
+          color: white;
+          padding: 0.3rem 0.8rem;
+          border-radius: 0.4rem;
+          font-weight: 600;
+          transition: background-color 0.2s ease;
+        }
+        .logout-btn:hover {
+          background-color: #ef4444; /* darker red */
+        }
+      </style>
+    </nav>
+    """
+  end
 
-      .nav-link.active {
-        color: #2563eb;
-        font-weight: 700;
-      }
-    </style>
-  </nav>
-  """
-end
-
-
+  def quick_search(assigns) do
+    ~H"""
+    <form action="/trips/search" method="get" class="quick-search-form" role="search">
+      <input
+        type="text"
+        name="source"
+        placeholder="From"
+        aria-label="Departure city"
+        required
+      />
+      <input
+        type="text"
+        name="destination"
+        placeholder="To"
+        aria-label="Destination city"
+        required
+      /> <button type="submit" aria-label="Search trips">🔍</button>
+    </form>
+    """
+  end
 end

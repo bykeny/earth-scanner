@@ -33,6 +33,8 @@ defmodule EarthscannerWeb.Router do
 
     get "/", PageController, :home
 
+    get "/trips/search", TripController, :search
+
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
 

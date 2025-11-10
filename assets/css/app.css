@@ -256,6 +256,97 @@ body {
   border-color: #fca5a5;
 }
 
+/* ===== QUICK SEARCH – COMPACT & INTEGRATED ===== */
+.quick-search-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  background: #f8fafc;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.quick-search-form:hover,
+.quick-search-form:focus-within {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.quick-search-form input {
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  width: 90px;
+  min-width: 90px;
+  outline: none;
+  color: #1e293b;
+  font-family: inherit;
+}
+
+.quick-search-form input::placeholder {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.quick-search-form input:focus {
+  color: #1E40AF;
+}
+
+.quick-search-form button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #1E40AF;
+  font-size: 1.1rem;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.quick-search-form button:hover {
+  background-color: #dbeafe;
+  color: #1D4ED8;
+  transform: scale(1.05);
+}
+
+/* ===== RESPONSIVE QUICK SEARCH ===== */
+/* Desktop: Show desktop version */
+@media (min-width: 768px) {
+  .desktop-quick-search {
+    display: block;
+  }
+  .mobile-quick-search {
+    display: none;
+  }
+}
+
+/* Mobile: Hide desktop, show in hamburger */
+@media (max-width: 767px) {
+  .desktop-quick-search {
+    display: none;
+  }
+  .mobile-quick-search {
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .mobile-quick-search .quick-search-form {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mobile-quick-search .quick-search-form input {
+    width: calc(50% - 20px);
+  }
+}
+
 /* ===== RESPONSIVE DESIGN ===== */
 
 /* Tablet: 768px – 1024px */
@@ -343,7 +434,7 @@ body {
 
   /* OPEN STATE */
   .navbar-links.show {
-    max-height: 300px; /* Adjust if needed */
+    max-height: 300px;
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -401,5 +492,14 @@ body {
   .hamburger.active .hamburger-line:nth-child(3) {
     transform: rotate(-45deg) translate(5px, -5px);
     background-color: #DC2626;
+  }
+
+  .quick-search-form {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .quick-search-form input {
+    width: calc(50% - 20px);
   }
 }

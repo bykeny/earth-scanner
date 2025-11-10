@@ -3,10 +3,11 @@
     <!-- Left: Headline & Description -->
     <div class="hero-text">
       <h1><span class="highlight">Explore</span> the Planet</h1>
+      
       <p class="hero-subtitle">
         Compare, book, and brag about your trips — with just enough eco-guilt to feel responsible.
       </p>
-
+      
       <%= cond do %>
         <% !@current_user -> %>
           <div class="hero-cta-buttons">
@@ -21,22 +22,29 @@
           <.link navigate={~p"/search"} class="btn btn-primary">Start Searching Trips</.link>
       <% end %>
     </div>
-    
-<!-- Right: Feature Cards -->
+    <!-- Right: Feature Cards -->
     <div class="hero-features">
       <div class="feature-card">
         <div class="feature-icon">🌍</div>
+        
         <h3>Smart Trip Search</h3>
+        
         <p>Find trips by source, destination, price, CO₂, and more.</p>
       </div>
+      
       <div class="feature-card">
         <div class="feature-icon">♻️</div>
+        
         <h3>Eco-Friendly Choices</h3>
+        
         <p>Compare pollution levels and pick the greenest option.</p>
       </div>
+      
       <div class="feature-card">
         <div class="feature-icon">🎫</div>
+        
         <h3>Seamless Booking</h3>
+        
         <p>Reserve tickets in seconds — no hidden fees, just overpriced memories.</p>
       </div>
     </div>

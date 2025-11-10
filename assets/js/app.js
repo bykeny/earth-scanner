@@ -81,7 +81,7 @@ if (process.env.NODE_ENV === "development") {
   })
 }
 
-// Mobile menu toggle
+// Mobile menu toggle + close on outside click
 window.toggleMobileMenu = function() {
   const navLinks = document.getElementById("nav-links");
   const hamburger = document.querySelector(".hamburger");
