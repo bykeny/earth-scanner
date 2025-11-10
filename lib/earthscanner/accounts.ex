@@ -34,4 +34,26 @@ defmodule Earthscanner.Accounts do
         {:error, :invalid_credentials}
     end
   end
+
+  def owns_trip?(user, trip_id) do
+    import Ecto.Query
+    alias Earthscanner.Repo
+    alias Earthscanner.Trips.Trip
+
+    case Repo.get(Trip, trip_id) do
+      %Trip{user_id: ^user.id} -> true
+      _ -> false
+    end
+  end
+
+  def owns_booking?(user, booking_id) do
+    import Ecto.Query
+    alias Earthscanner.Repo
+    alias Earthscanner.Bookings.Booking
+
+    case Repo.get(Booking, booking_id) do
+      %Booking{user_id: ^user.id} -> true
+      _ -> false
+    end
+  end
 end
