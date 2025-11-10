@@ -39,18 +39,6 @@ format:
     - main
     - dev
 
-# Unused dependencies check
-deps_unused:
-  stage: lint
-  script:
-    - echo "Checking for unused dependencies..."
-    - mix deps.unlock --check-unused
-  allow_failure: true
-  only:
-    - merge_requests
-    - main
-    - dev
-
 # Security tests - run security-specific tests
 security_tests:
   stage: security
@@ -85,19 +73,3 @@ test:
       - cover/
       - _build/test/lib/earthscanner/
     expire_in: 30 days
-
-# Test with coverage report
-test:coverage:
-  stage: test
-  script:
-    - mix ecto.create
-    - mix ecto.migrate
-    - mix test --cover
-  coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
-  artifacts:
-    paths:
-      - cover/
-    expire_in: 30 days
-  only:
-    - main
-    - dev

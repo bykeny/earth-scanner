@@ -1,7 +1,6 @@
 defmodule EarthscannerWeb.Plugs.RequireAdmin do
   import Plug.Conn
   import Phoenix.Controller
-  alias EarthscannerWeb.Router.Helpers, as: Routes
 
   def init(opts), do: opts
 
@@ -15,13 +14,13 @@ defmodule EarthscannerWeb.Plugs.RequireAdmin do
       current_user ->
         conn
         |> put_flash(:error, "Access denied. Admins only.")
-        |> redirect(to: Routes.page_path(conn, :home))
+        |> redirect(to: "/")
         |> halt()
 
       true ->
         conn
         |> put_flash(:error, "You must log in as admin to access this page.")
-        |> redirect(to: Routes.session_path(conn, :new))
+        |> redirect(to: "/login")
         |> halt()
     end
   end
