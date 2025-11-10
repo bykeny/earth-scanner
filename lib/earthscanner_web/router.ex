@@ -12,7 +12,7 @@ defmodule EarthscannerWeb.Router do
   end
 
   pipeline :require_admin do
-    plug EarthscannerWeb.Plugs.RequireAdmin
+    plug EarthscannerWeb.Plugs.UserAuth, :require_admin
   end
 
   pipeline :require_authentication do
@@ -28,7 +28,7 @@ defmodule EarthscannerWeb.Router do
   end
 
   scope "/admin", EarthscannerWeb.Admin, as: :admin do
-    pipe_through [:browser, :require_admin]
+    pipe_through [:browser, :require_authentication, :require_admin]
 
     get "/trips", TripController, :index
     get "/trips/new", TripController, :new
@@ -40,16 +40,20 @@ defmodule EarthscannerWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
-
     get "/trips/search", TripController, :search
-
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
-
     get "/login", SessionController, :new
     post "/login", SessionController, :create
-
     delete "/logout", SessionController, :delete
+  end
+
+  scope "/bookings", EarthscannerWeb do
+    pipe_through [:browser, :require_authentication, :require_regular_user]
+
+    get "/", BookingController, :index
+    get "/new/:trip_id", BookingController, :new
+    post "/create", BookingController, :create
   end
 
   if Application.compile_env(:earthscanner, :dev_routes) do
@@ -61,13 +65,5 @@ defmodule EarthscannerWeb.Router do
       live_dashboard "/dashboard", metrics: EarthscannerWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
-  end
-
-  scope "/bookings", EarthscannerWeb do
-    pipe_through [:browser, :require_authentication, :require_regular_user]
-
-    get "/", BookingController, :index
-    get "/new/:trip_id", BookingController, :new
-    post "/create", BookingController, :create
   end
 end
