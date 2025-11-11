@@ -4,7 +4,7 @@
   <%= if Phoenix.Flash.get(@flash, :error) do %>
     <p class="bg-red-100 text-red-800 p-3 rounded mb-4">{Phoenix.Flash.get(@flash, :error)}</p>
   <% end %>
-  
+
   <%= if Phoenix.Flash.get(@flash, :info) do %>
     <p class="bg-green-100 text-green-800 p-3 rounded mb-4">{Phoenix.Flash.get(@flash, :info)}</p>
   <% end %>
@@ -20,7 +20,7 @@
         class="input input-bordered w-full"
       />
     </div>
-    
+
     <div class="mb-6">
       <label class="block text-sm font-medium mb-1">Password</label>
       <input
@@ -31,9 +31,9 @@
         class="input input-bordered w-full"
       />
     </div>
-     <.button class="btn btn-primary w-full">Log In</.button>
+    <.button class="btn btn-primary w-full">Log In</.button>
   </.form>
-  
+
   <p class="mt-4 text-center text-sm">
     Don’t have an account?
     <a href={~p"/register"} class="text-indigo-600 hover:underline font-medium">Register</a>

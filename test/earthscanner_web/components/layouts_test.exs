@@ -34,12 +34,6 @@ defmodule EarthscannerWeb.LayoutsTest do
 
       html = render_component(&EarthscannerWeb.Layouts.navbar/1, assigns)
 
-      # Assert quick search is present
-      assert html =~ "quick-search-form"
-      assert html =~ "From"
-      assert html =~ "To"
-      assert html =~ "🔍"
-
       # Assert admin links are not present
       refute html =~ "My Trips"
       refute html =~ "Create Trip"
@@ -103,6 +97,51 @@ defmodule EarthscannerWeb.LayoutsTest do
 
       # Assert submit button
       assert html =~ ~r/<button[^>]*type="submit"[^>]*>🔍<\/button>/
+    end
+  end
+
+  describe "FR-26: Admin Navigation" do
+    test "renders admin links when current_user is admin" do
+      admin = %Earthscanner.Accounts.User{username: "admin_user", role: "admin"}
+      conn = Phoenix.ConnTest.build_conn()
+
+      html =
+        render_component(&EarthscannerWeb.Layouts.navbar/1,
+          current_user: admin,
+          conn: conn,
+          current_path: "/admin/trips"
+        )
+
+      # Admin-specific links should appear
+      assert html =~ "My Trips"
+      assert html =~ "Create Trip"
+      assert html =~ "Future Trips"
+      assert html =~ "Past Trips"
+
+      # Non-admin links should not be duplicated
+      refute html =~ "quick-search-form"
+    end
+
+    test "does not render admin links when current_user is regular user" do
+      user = %Earthscanner.Accounts.User{username: "regular_user", role: "regular"}
+      conn = Phoenix.ConnTest.build_conn()
+
+      html =
+        render_component(&EarthscannerWeb.Layouts.navbar/1,
+          current_user: user,
+          conn: conn,
+          current_path: "/"
+        )
+
+      # Regular users should not see admin nav
+      refute html =~ "My Trips"
+      refute html =~ "Create Trip"
+      refute html =~ "Future Trips"
+      refute html =~ "Past Trips"
+
+      # But they should still see their profile/logout links
+      assert html =~ "My Account"
+      assert html =~ "Logout"
     end
   end
 end
