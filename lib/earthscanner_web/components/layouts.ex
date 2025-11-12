@@ -198,6 +198,17 @@ defmodule EarthscannerWeb.Layouts do
           </div>
         <% end %>
       </div>
+    </nav>
+    <!-- Hamburger Menu Button (Mobile Only) -->
+    <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+      <span class="hamburger-line"></span> <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
+    <!-- Mobile Navigation Links -->
+    <div id="nav-links" class="navbar-links">
+      <%= if @current_user && @current_user.role == "regular" do %>
+        <div class="mobile-quick-search"><.quick_search /></div>
+      <% end %>
       
     <!-- Right Section: Auth Links -->
       <div class="flex items-center space-x-5">
@@ -241,7 +252,7 @@ defmodule EarthscannerWeb.Layouts do
           background-color: #ef4444;
         }
       </style>
-    </nav>
+    </div>
     """
   end
 
