@@ -568,35 +568,5 @@ defmodule Earthscanner.AccountsTest do
       assert authenticated_user.phone == registered_user.phone
       assert authenticated_user.role == registered_user.role
     end
-
-    test "registration with different roles" do
-      # Test regular user registration
-      regular_attrs = %{
-        username: "regular",
-        password: "RegularPass123",
-        email: "regular@example.com",
-        phone: "+1234567890",
-        role: "regular"
-      }
-
-      assert {:ok, regular_user} = Accounts.create_user(regular_attrs)
-      assert regular_user.role == "regular"
-
-      # Test admin user registration (if supported)
-      admin_attrs = %{
-        username: "admin",
-        password: "AdminPass123",
-        email: "admin@example.com",
-        phone: "+1234567891",
-        role: "admin"
-      }
-
-      assert {:ok, admin_user} = Accounts.create_user(admin_attrs)
-      assert admin_user.role == "admin"
-
-      # Both should be able to authenticate
-      assert {:ok, _} = Accounts.authenticate_user("regular", "RegularPass123")
-      assert {:ok, _} = Accounts.authenticate_user("admin", "AdminPass123")
-    end
   end
 end

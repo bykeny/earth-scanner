@@ -47,6 +47,8 @@ defmodule EarthscannerWeb.Plugs.UserAuth do
 
   def require_admin(conn, _opts) do
     current_user = conn.assigns[:current_user]
+    IO.inspect(current_user, label: "ADMIN CHECK - Current User")
+    IO.inspect(current_user && current_user.role, label: "ADMIN CHECK - Role")
 
     if current_user && current_user.role == "admin" do
       conn

@@ -32,6 +32,7 @@ defmodule EarthscannerWeb.Router do
 
     get "/trips", TripController, :index
     get "/trips/new", TripController, :new
+    post "/trips/create", TripController, :create
     get "/trips/future", TripController, :future
     get "/trips/past", TripController, :past
   end

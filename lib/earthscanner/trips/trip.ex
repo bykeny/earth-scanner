@@ -1,0 +1,116 @@
+defmodule Earthscanner.Trips.Trip do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @transportation_means ~w(plane bus train)
+
+  schema "trips" do
+    field :picture, :string
+    field :transportation_mean, :string
+    field :source_city, :string
+    field :destination_city, :string
+    field :departure_time, :utc_datetime
+    field :arrival_time, :utc_datetime
+    field :duration_minutes, :integer
+    field :price, :decimal
+    field :co2_pollution, :decimal
+    field :trip_dates, {:array, :date}
+    field :available_tickets, :integer
+
+    belongs_to :admin, Earthscanner.Accounts.User, foreign_key: :admin_id
+
+    timestamps()
+  end
+
+  @doc false
+  def changeset(trip, attrs) do
+    trip
+    |> cast(attrs, [
+      :picture,
+      :transportation_mean,
+      :source_city,
+      :destination_city,
+      :departure_time,
+      :arrival_time,
+      :price,
+      :co2_pollution,
+      :trip_dates,
+      :available_tickets,
+      :admin_id
+    ])
+    |> validate_required([
+      :transportation_mean,
+      :source_city,
+      :destination_city,
+      :departure_time,
+      :arrival_time,
+      :price,
+      :co2_pollution,
+      :trip_dates,
+      :available_tickets,
+      :admin_id
+    ])
+    |> validate_inclusion(:transportation_mean, @transportation_means,
+      message: "must be one of: plane, bus, train"
+    )
+    |> validate_number(:price, greater_than: 0, message: "must be greater than 0")
+    |> validate_number(:co2_pollution,
+      greater_than_or_equal_to: 0,
+      message: "must be greater than or equal to 0"
+    )
+    |> validate_number(:available_tickets,
+      greater_than: 0,
+      message: "must be greater than 0"
+    )
+    |> validate_trip_dates()
+    |> validate_times()
+    |> calculate_duration()
+  end
+
+  defp validate_trip_dates(changeset) do
+    case get_field(changeset, :trip_dates) do
+      nil ->
+        changeset
+
+      [] ->
+        add_error(changeset, :trip_dates, "must include at least one date")
+
+      dates when is_list(dates) ->
+        if Enum.all?(dates, &is_struct(&1, Date)) do
+          changeset
+        else
+          add_error(changeset, :trip_dates, "must be valid dates")
+        end
+    end
+  end
+
+  defp validate_times(changeset) do
+    departure = get_field(changeset, :departure_time)
+    arrival = get_field(changeset, :arrival_time)
+
+    cond do
+      is_nil(departure) or is_nil(arrival) ->
+        changeset
+
+      DateTime.compare(departure, arrival) != :lt ->
+        add_error(changeset, :arrival_time, "must be after departure time")
+
+      true ->
+        changeset
+    end
+  end
+
+  defp calculate_duration(%{valid?: true} = changeset) do
+    departure = get_field(changeset, :departure_time)
+    arrival = get_field(changeset, :arrival_time)
+
+    if departure && arrival do
+      duration = DateTime.diff(arrival, departure, :minute)
+      put_change(changeset, :duration_minutes, duration)
+    else
+      changeset
+    end
+  end
+
+  defp calculate_duration(changeset), do: changeset
+end

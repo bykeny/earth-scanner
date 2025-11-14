@@ -9,3 +9,11 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
+
+Earthscanner.Accounts.create_user(%{
+  username: "admin",
+  email: "admin@example.com",
+  password: "adminpassword123",
+  phone: "+1234567890",
+  role: "admin"
+})

@@ -2,14 +2,11 @@ defmodule EarthscannerWeb.Admin.TripController do
   use EarthscannerWeb, :controller
 
   alias Earthscanner.Trips
+  alias Earthscanner.Trips.Trip
 
   def index(conn, _params) do
     trips = Trips.list_trips()
     render(conn, :index, trips: trips)
-  end
-
-  def new(conn, _params) do
-    render(conn, :new)
   end
 
   def future(conn, _params) do
@@ -20,5 +17,75 @@ defmodule EarthscannerWeb.Admin.TripController do
   def past(conn, _params) do
     trips = Trips.list_past_trips()
     render(conn, :past, trips: trips)
+  end
+
+  def new(conn, _params) do
+    changeset = Trips.change_trip(%Trip{})
+    render(conn, :new, changeset: changeset)
+  end
+
+  def create(conn, %{"trip" => trip_params}) do
+    admin_id = conn.assigns.current_user.id
+
+    # Handle image upload
+    trip_params_with_picture = handle_picture_upload(trip_params)
+
+    # Parse trip_dates if it's a comma-separated string
+    trip_params_with_dates = parse_trip_dates(trip_params_with_picture)
+
+    # Add admin_id
+    final_params = Map.put(trip_params_with_dates, "admin_id", admin_id)
+
+    case Trips.create_trip(final_params) do
+      {:ok, trip} ->
+        conn
+        |> put_flash(:info, "Trip created successfully.")
+        |> redirect(to: ~p"/admin/trips")
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_flash(:error, "Failed to create trip. Please check the errors below.")
+        |> render(:new, changeset: changeset)
+    end
+  end
+
+  defp handle_picture_upload(%{"picture" => %Plug.Upload{} = upload} = params) do
+    # Create uploads directory if it doesn't exist
+    upload_dir = Path.join(["priv", "static", "uploads", "trips"])
+    File.mkdir_p!(upload_dir)
+
+    # Generate unique filename
+    extension = Path.extname(upload.filename)
+    filename = "#{System.unique_integer([:positive])}#{extension}"
+    destination = Path.join([upload_dir, filename])
+
+    # Copy file
+    File.cp!(upload.path, destination)
+
+    # Store relative path
+    Map.put(params, "picture", "/uploads/trips/#{filename}")
+  end
+
+  defp handle_picture_upload(params), do: params
+
+  defp parse_trip_dates(%{"trip_dates" => dates_string} = params) when is_binary(dates_string) do
+    dates =
+      dates_string
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.map(&parse_date/1)
+      |> Enum.reject(&is_nil/1)
+
+    Map.put(params, "trip_dates", dates)
+  end
+
+  defp parse_trip_dates(params), do: params
+
+  defp parse_date(date_string) do
+    case Date.from_iso8601(date_string) do
+      {:ok, date} -> date
+      {:error, _} -> nil
+    end
   end
 end

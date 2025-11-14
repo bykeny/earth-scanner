@@ -7,7 +7,16 @@ defmodule AdminNavigationSteps do
     %{user: nil}
   end
 
-  scenario_starting_state fn state -> state end
+scenario_starting_state fn _state ->
+  Hound.start_session()
+  Ecto.Adapters.SQL.Sandbox.checkout(Earthscanner.Repo)
+  Ecto.Adapters.SQL.Sandbox.mode(Earthscanner.Repo, {:shared, self()})
+
+  # Clean users table before each scenario
+  Earthscanner.Repo.delete_all(Earthscanner.Accounts.User)
+
+  %{}
+end
 
   scenario_finalize fn _status, _state ->
     Hound.end_session()

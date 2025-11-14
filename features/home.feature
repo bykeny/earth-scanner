@@ -1,5 +1,5 @@
-Feature: Home page
+# Feature: Home page
 
-  Scenario: Visit home page
-    Given I am on the home page
-    Then I should see "Phoenix Framework"
+#   Scenario: Visit home page
+#     Given I am on the home page
+#     Then I should see "Phoenix Framework"

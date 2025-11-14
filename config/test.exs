@@ -7,12 +7,12 @@ config :earthscanner, Earthscanner.Repo,
   hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "earthscanner_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: String.to_integer(System.get_env("POOL_SIZE") || "2")
+  pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :earthscanner, EarthscannerWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4000],
+  http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "8yi0Cy4MiK8LRV4qa+csnwZcjrZbC1LQmCxGFJlFJ80KNPDOP+XgkI6HhLTlnnR+",
   server: true
 
@@ -37,7 +37,10 @@ config :white_bread,
   storytellers: [WhiteBread.Storyteller.Steps],
   test_framework: WhiteBread.TestFramework
 
-# ✅ Hound Browser Testing Configuration (as requested)
-config :hound, driver: "chrome"
-config :hound, browser: "chrome_headless"
-config :hound, js_errors: false
+# ✅ Hound Configuration
+config :hound,
+  driver: "chrome_driver",
+  browser: "chrome_headless",
+  port: 9515,
+  host: "http://localhost",
+  path_prefix: "wd/hub"
