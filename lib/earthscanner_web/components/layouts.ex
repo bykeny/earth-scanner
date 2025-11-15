@@ -44,17 +44,17 @@ defmodule EarthscannerWeb.Layouts do
           <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
         </a>
       </div>
-
+      
       <div class="flex-none">
         <ul class="flex flex-column px-1 space-x-4 items-center">
           <li><a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a></li>
-
+          
           <li>
             <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
           </li>
-
+          
           <li><.theme_toggle /></li>
-
+          
           <li>
             <a href="https://hexdocs.pm/phoenix/overview.html" class="btn btn-primary">
               Get Started <span aria-hidden="true">&rarr;</span>
@@ -67,7 +67,7 @@ defmodule EarthscannerWeb.Layouts do
     <main class="px-4 py-20 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl space-y-4">{render_slot(@inner_block)}</div>
     </main>
-    <.flash_group flash={@flash} />
+     <.flash_group flash={@flash} />
     """
   end
 
@@ -96,7 +96,7 @@ defmodule EarthscannerWeb.Layouts do
         {gettext("Attempting to reconnect")}
         <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
-
+      
       <.flash
         id="server-error"
         kind={:error}
@@ -157,8 +157,7 @@ defmodule EarthscannerWeb.Layouts do
           <span class="text-2xl">🌍</span>
           <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
         </div>
-        
-    <!-- Admin Navigation (only for admins) -->
+        <!-- Admin Navigation (only for admins) -->
         <%= if @current_user && @current_user.role == "admin" do %>
           <% current_path =
             cond do
@@ -166,7 +165,6 @@ defmodule EarthscannerWeb.Layouts do
               Map.has_key?(assigns, :conn) -> assigns.conn.request_path
               true -> ""
             end %>
-
           <div class="flex items-center space-x-6 ml-6">
             <.link
               navigate={~p"/admin/trips"}
@@ -174,21 +172,18 @@ defmodule EarthscannerWeb.Layouts do
             >
               My Trips
             </.link>
-
             <.link
               navigate={~p"/admin/trips/new"}
               class={"nav-link #{if current_path == "/admin/trips/new", do: "active"}"}
             >
               Create Trip
             </.link>
-
             <.link
               navigate={~p"/admin/trips/future"}
               class={"nav-link #{if current_path == "/admin/trips/future", do: "active"}"}
             >
               Future Trips
             </.link>
-
             <.link
               navigate={~p"/admin/trips/past"}
               class={"nav-link #{if current_path == "/admin/trips/past", do: "active"}"}
@@ -209,8 +204,7 @@ defmodule EarthscannerWeb.Layouts do
       <%= if @current_user && @current_user.role == "regular" do %>
         <div class="mobile-quick-search"><.quick_search /></div>
       <% end %>
-      
-    <!-- Right Section: Auth Links -->
+      <!-- Right Section: Auth Links -->
       <div class="flex items-center space-x-5">
         <%= if @current_user do %>
           <span class="text-gray-700">Hello, {@current_user.username}!</span>
@@ -221,7 +215,7 @@ defmodule EarthscannerWeb.Layouts do
           <.link navigate={~p"/register"} class="nav-link">Register</.link>
         <% end %>
       </div>
-
+      
       <style>
         .nav-link {
           font-weight: 600;

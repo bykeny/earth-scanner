@@ -1,8 +1,9 @@
 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
   <div class="py-8">
     <h1 class="text-3xl font-bold text-gray-900 mb-2">Future Trips</h1>
+    
     <p class="text-gray-600 mb-6">Manage your upcoming trips</p>
-
+    
     <%= if Enum.empty?(@trips) do %>
       <div class="text-center py-12">
         <svg
@@ -19,7 +20,9 @@
           />
         </svg>
         <h3 class="mt-2 text-sm font-medium text-gray-900">No upcoming trips</h3>
+        
         <p class="mt-1 text-sm text-gray-500">Get started by creating a new trip.</p>
+        
         <div class="mt-6">
           <a
             href={~p"/admin/trips/new"}
@@ -42,6 +45,7 @@
         <p class="text-sm text-gray-500">
           {length(@trips)} upcoming {if length(@trips) == 1, do: "trip", else: "trips"}
         </p>
+        
         <a
           href={~p"/admin/trips/new"}
           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
@@ -57,7 +61,7 @@
           New Trip
         </a>
       </div>
-
+      
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <%= for trip <- @trips do %>
           <div class="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
@@ -84,7 +88,7 @@
                 </svg>
               </div>
             <% end %>
-
+            
             <div class="p-5">
               <div class="flex items-start justify-between">
                 <div class="flex-1">
@@ -97,33 +101,40 @@
                     {Calendar.strftime(trip.departure_time, "%B %d, %Y at %I:%M %p")}
                   </p>
                 </div>
-
+                
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                   {String.capitalize(trip.transportation_mean)}
                 </span>
               </div>
-
+              
               <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p class="text-gray-500">Duration</p>
+                  
                   <p class="font-medium text-gray-900">
                     {format_duration(trip.duration_minutes)}
                   </p>
                 </div>
+                
                 <div>
                   <p class="text-gray-500">Price</p>
+                  
                   <p class="font-medium text-gray-900">€{trip.price}</p>
                 </div>
+                
                 <div>
                   <p class="text-gray-500">CO₂</p>
+                  
                   <p class="font-medium text-gray-900">{trip.co2_pollution} kg</p>
                 </div>
+                
                 <div>
                   <p class="text-gray-500">Available</p>
+                  
                   <p class="font-medium text-gray-900">{trip.available_tickets} tickets</p>
                 </div>
               </div>
-
+              
               <div class="mt-4 flex space-x-2">
                 <a
                   href={~p"/admin/trips/#{trip.id}/edit"}
@@ -173,8 +184,7 @@
                     type="hidden"
                     name="_csrf_token"
                     value={Phoenix.Controller.get_csrf_token()}
-                  />
-                  <input type="hidden" name="_method" value="delete" />
+                  /> <input type="hidden" name="_method" value="delete" />
                 </form>
               </div>
             </div>

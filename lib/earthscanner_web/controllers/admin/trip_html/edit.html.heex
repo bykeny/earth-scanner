@@ -1,0 +1,223 @@
+<div class="mx-auto max-w-4xl" style="padding: 2rem;">
+  <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Edit Trip</h1>
+  
+  <p style="color: #6b7280; margin-bottom: 2rem;">Update the trip details below</p>
+  
+  <%= if @changeset.action do %>
+    <div style="background: #fee; border: 1px solid #fcc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; color: #c00;">
+      Oops, something went wrong! Please check the errors below.
+    </div>
+  <% end %>
+  
+  <form action={~p"/admin/trips/#{@trip.id}"} method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_method" value="patch" />
+    <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Trip Picture</label>
+      <%= if @trip.picture do %>
+        <div style="margin-bottom: 1rem;">
+          <img
+            src={@trip.picture}
+            alt="Current trip picture"
+            style="max-width: 200px; max-height: 200px;"
+          />
+          <p style="color: #6b7280; font-size: 0.875rem; margin-top: 0.5rem;">
+            Leave empty to keep current picture
+          </p>
+        </div>
+      <% end %>
+       <input type="file" name="trip[picture]" accept="image/*" />
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Transportation Mean *
+      </label>
+      <select
+        name="trip[transportation_mean]"
+        required
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      >
+        <option value="">Select transportation</option>
+        
+        <option value="plane" selected={@trip.transportation_mean == "plane"}>Plane</option>
+        
+        <option value="bus" selected={@trip.transportation_mean == "bus"}>Bus</option>
+        
+        <option value="train" selected={@trip.transportation_mean == "train"}>Train</option>
+      </select>
+      <%= if @changeset.errors[:transportation_mean] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:transportation_mean])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Source City *
+      </label>
+      <input
+        type="text"
+        name="trip[source_city]"
+        required
+        value={Phoenix.HTML.Form.normalize_value("text", @trip.source_city)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:source_city] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:source_city])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Destination City *
+      </label>
+      <input
+        type="text"
+        name="trip[destination_city]"
+        required
+        value={Phoenix.HTML.Form.normalize_value("text", @trip.destination_city)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:destination_city] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:destination_city])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Departure Time *
+      </label>
+      <input
+        type="datetime-local"
+        name="trip[departure_time]"
+        required
+        value={Phoenix.HTML.Form.normalize_value("datetime-local", @trip.departure_time)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:departure_time] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:departure_time])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Arrival Time *
+      </label>
+      <input
+        type="datetime-local"
+        name="trip[arrival_time]"
+        required
+        value={Phoenix.HTML.Form.normalize_value("datetime-local", @trip.arrival_time)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:arrival_time] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:arrival_time])}
+        </p>
+      <% end %>
+    </div>
+    
+    <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">
+      <em>Trip duration will be automatically calculated from departure and arrival times</em>
+    </p>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Price (€) *</label>
+      <input
+        type="number"
+        name="trip[price]"
+        step="0.01"
+        min="0.01"
+        required
+        value={Phoenix.HTML.Form.normalize_value("number", @trip.price)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:price] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:price])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        CO₂ Pollution (kg) *
+      </label>
+      <input
+        type="number"
+        name="trip[co2_pollution]"
+        step="0.01"
+        min="0"
+        required
+        value={Phoenix.HTML.Form.normalize_value("number", @trip.co2_pollution)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:co2_pollution] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:co2_pollution])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Trip Dates (YYYY-MM-DD, comma-separated) *
+      </label>
+      <input
+        type="text"
+        name="trip[trip_dates]"
+        placeholder="2025-01-15, 2025-01-22, 2025-01-29"
+        required
+        value={@trip.trip_dates |> Enum.map(&Date.to_iso8601/1) |> Enum.join(", ")}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:trip_dates] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:trip_dates])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+        Available Tickets *
+      </label>
+      <input
+        type="number"
+        name="trip[available_tickets]"
+        min="1"
+        required
+        value={Phoenix.HTML.Form.normalize_value("number", @trip.available_tickets)}
+        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+      />
+      <%= if @changeset.errors[:available_tickets] do %>
+        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
+          {translate_error(@changeset.errors[:available_tickets])}
+        </p>
+      <% end %>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+      <button
+        type="submit"
+        style="flex: 1; padding: 0.75rem; background: #1E40AF; color: white; font-weight: 600; border: none; border-radius: 8px; cursor: pointer;"
+      >
+        Update Trip
+      </button>
+      <a
+        href={~p"/admin/trips/#{@trip.id}"}
+        style="flex: 1; padding: 0.75rem; background: #6b7280; color: white; font-weight: 600; text-decoration: none; border-radius: 8px; text-align: center;"
+      >
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>

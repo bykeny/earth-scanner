@@ -64,6 +64,49 @@ defmodule EarthscannerWeb.Admin.TripController do
     end
   end
 
+  def edit(conn, %{"id" => id}) do
+    trip = Trips.get_trip!(id)
+
+    # Ensure admin can only edit their own trips
+    if trip.admin_id == conn.assigns.current_user.id do
+      changeset = Trips.change_trip(trip)
+      render(conn, :edit, trip: trip, changeset: changeset)
+    else
+      conn
+      |> put_flash(:error, "You can only edit your own trips.")
+      |> redirect(to: ~p"/admin/trips/future")
+    end
+  end
+
+  def update(conn, %{"id" => id, "trip" => trip_params}) do
+    trip = Trips.get_trip!(id)
+
+    # Ensure admin can only update their own trips
+    if trip.admin_id != conn.assigns.current_user.id do
+      conn
+      |> put_flash(:error, "You can only update your own trips.")
+      |> redirect(to: ~p"/admin/trips/future")
+    else
+      # Handle image upload (only if a new picture is provided)
+      trip_params_with_picture = handle_picture_upload(trip_params)
+
+      # Parse trip_dates if it's a comma-separated string
+      trip_params_with_dates = parse_trip_dates(trip_params_with_picture)
+
+      case Trips.update_trip(trip, trip_params_with_dates) do
+        {:ok, trip} ->
+          conn
+          |> put_flash(:info, "Trip updated successfully.")
+          |> redirect(to: ~p"/admin/trips/#{trip.id}")
+
+        {:error, %Ecto.Changeset{} = changeset} ->
+          conn
+          |> put_flash(:error, "Failed to update trip. Please check the errors below.")
+          |> render(:edit, trip: trip, changeset: changeset)
+      end
+    end
+  end
+
   defp handle_picture_upload(%{"picture" => %Plug.Upload{} = upload} = params) do
     # Create uploads directory if it doesn't exist
     upload_dir = Path.join(["priv", "static", "uploads", "trips"])

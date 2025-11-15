@@ -1,21 +1,21 @@
 <div class="mx-auto max-w-4xl" style="padding: 2rem;">
   <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Create New Trip</h1>
+  
   <p style="color: #6b7280; margin-bottom: 2rem;">Fill in all the details to create a new trip</p>
-
+  
   <%= if @changeset.action do %>
     <div style="background: #fee; border: 1px solid #fcc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; color: #c00;">
       Oops, something went wrong! Please check the errors below.
     </div>
   <% end %>
-
+  
   <form action={~p"/admin/trips/create"} method="post" enctype="multipart/form-data">
     <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
-
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Trip Picture</label>
       <input type="file" name="trip[picture]" accept="image/*" />
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Transportation Mean *
@@ -26,8 +26,11 @@
         style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
       >
         <option value="">Select transportation</option>
+        
         <option value="plane">Plane</option>
+        
         <option value="bus">Bus</option>
+        
         <option value="train">Train</option>
       </select>
       <%= if @changeset.errors[:transportation_mean] do %>
@@ -36,7 +39,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Source City *
@@ -53,7 +56,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Destination City *
@@ -70,7 +73,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Departure Time *
@@ -87,7 +90,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Arrival Time *
@@ -104,11 +107,11 @@
         </p>
       <% end %>
     </div>
-
+    
     <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">
       <em>Trip duration will be automatically calculated from departure and arrival times</em>
     </p>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Price (€) *</label>
       <input
@@ -125,7 +128,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         CO₂ Pollution (kg) *
@@ -144,7 +147,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Trip Dates (YYYY-MM-DD, comma-separated) *
@@ -162,7 +165,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Available Tickets *
@@ -180,7 +183,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <button
       type="submit"
       style="width: 100%; padding: 0.75rem; background: #1E40AF; color: white; font-weight: 600; border: none; border-radius: 8px; cursor: pointer;"
