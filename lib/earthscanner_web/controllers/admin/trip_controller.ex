@@ -10,8 +10,22 @@ defmodule EarthscannerWeb.Admin.TripController do
   end
 
   def future(conn, _params) do
-    trips = Trips.list_future_trips()
+    admin_id = conn.assigns.current_user.id
+    trips = Trips.list_future_trips_by_admin(admin_id)
     render(conn, :future, trips: trips)
+  end
+
+  def show(conn, %{"id" => id}) do
+    trip = Trips.get_trip!(id)
+
+    # Ensure admin can only view their own trips
+    if trip.admin_id == conn.assigns.current_user.id do
+      render(conn, :show, trip: trip)
+    else
+      conn
+      |> put_flash(:error, "You can only view your own trips.")
+      |> redirect(to: ~p"/admin/trips/future")
+    end
   end
 
   def past(conn, _params) do
@@ -38,7 +52,7 @@ defmodule EarthscannerWeb.Admin.TripController do
     final_params = Map.put(trip_params_with_dates, "admin_id", admin_id)
 
     case Trips.create_trip(final_params) do
-      {:ok, trip} ->
+      {:ok} ->
         conn
         |> put_flash(:info, "Trip created successfully.")
         |> redirect(to: ~p"/admin/trips")

@@ -57,6 +57,25 @@ defmodule Earthscanner.Trips do
   end
 
   @doc """
+  Returns the list of future trips for a specific admin.
+
+  ## Examples
+
+      iex> list_future_trips_by_admin(1)
+      [%Trip{}, ...]
+
+  """
+  def list_future_trips_by_admin(admin_id) do
+    now = DateTime.utc_now()
+
+    Trip
+    |> where([t], t.departure_time >= ^now)
+    |> where([t], t.admin_id == ^admin_id)
+    |> order_by([t], asc: t.departure_time)
+    |> Repo.all()
+  end
+
+  @doc """
   Returns the list of past trips for a specific admin.
   """
   def list_past_trips_by_admin(admin_id) do

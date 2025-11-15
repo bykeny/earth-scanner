@@ -35,6 +35,7 @@ defmodule EarthscannerWeb.Router do
     post "/trips/create", TripController, :create
     get "/trips/future", TripController, :future
     get "/trips/past", TripController, :past
+    get "/trips/:id", TripController, :show
   end
 
   scope "/", EarthscannerWeb do
@@ -52,9 +53,9 @@ defmodule EarthscannerWeb.Router do
   scope "/bookings", EarthscannerWeb do
     pipe_through [:browser, :require_authentication, :require_regular_user]
 
-    get "/", BookingController, :index
-    get "/new/:trip_id", BookingController, :new
-    post "/create", BookingController, :create
+    # get "/", BookingController, :index
+    # get "/new/:trip_id", BookingController, :new
+    # post "/create", BookingController, :create
   end
 
   if Application.compile_env(:earthscanner, :dev_routes) do
