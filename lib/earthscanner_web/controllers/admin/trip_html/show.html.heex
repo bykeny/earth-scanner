@@ -50,10 +50,10 @@
             <h1 class="text-3xl font-bold text-gray-900">
               {@trip.source_city} → {@trip.destination_city}
             </h1>
-            
+
             <p class="mt-1 text-sm text-gray-500">Trip ID: #{@trip.id}</p>
           </div>
-          
+
           <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
             {String.capitalize(@trip.transportation_mean)}
           </span>
@@ -65,7 +65,7 @@
           <!-- Departure Time -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Departure Time</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">
               {Calendar.strftime(@trip.departure_time, "%B %d, %Y at %I:%M %p")}
             </dd>
@@ -73,7 +73,7 @@
           <!-- Arrival Time -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Arrival Time</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">
               {Calendar.strftime(@trip.arrival_time, "%B %d, %Y at %I:%M %p")}
             </dd>
@@ -81,31 +81,31 @@
           <!-- Duration -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Duration</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">{format_duration(@trip.duration_minutes)}</dd>
           </div>
           <!-- Price -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Price</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">€{@trip.price}</dd>
           </div>
           <!-- CO₂ Pollution -->
           <div>
             <dt class="text-sm font-medium text-gray-500">CO₂ Emissions</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">{@trip.co2_pollution} kg</dd>
           </div>
           <!-- Available Tickets -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Available Tickets</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">{@trip.available_tickets}</dd>
           </div>
           <!-- Trip Dates -->
           <div class="sm:col-span-2">
             <dt class="text-sm font-medium text-gray-500">Trip Dates</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">
               {Enum.map(@trip.trip_dates, fn date -> Calendar.strftime(date, "%B %d, %Y") end)
               |> Enum.join(", ")}
@@ -114,7 +114,7 @@
           <!-- Created At -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Created</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">
               {Calendar.strftime(@trip.inserted_at, "%B %d, %Y at %I:%M %p")}
             </dd>
@@ -122,7 +122,7 @@
           <!-- Last Updated -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Last Updated</dt>
-            
+
             <dd class="mt-1 text-sm text-gray-900">
               {Calendar.strftime(@trip.updated_at, "%B %d, %Y at %I:%M %p")}
             </dd>
