@@ -38,6 +38,7 @@ defmodule EarthscannerWeb.Router do
     get "/trips/:id", TripController, :show
     get "/trips/:id/edit", TripController, :edit
     patch "/trips/:id", TripController, :update
+    delete "/trips/:id", TripController, :delete
   end
 
   scope "/", EarthscannerWeb do

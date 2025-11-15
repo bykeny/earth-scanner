@@ -33,7 +33,7 @@ defmodule Earthscanner.Accounts do
 
   def owns_trip?(%User{id: user_id}, trip_id) do
     trip = Repo.get(Earthscanner.Trips.Trip, trip_id)
-    trip && trip.user_id == user_id
+    trip && trip.admin_id == user_id
   end
 
   def owns_booking?(%User{id: user_id}, booking_id) do

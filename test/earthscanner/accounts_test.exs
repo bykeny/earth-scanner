@@ -569,4 +569,75 @@ defmodule Earthscanner.AccountsTest do
       assert authenticated_user.role == registered_user.role
     end
   end
+
+  describe "owns_trip?/2" do
+    setup do
+      {:ok, admin} =
+        Accounts.create_user(%{
+          username: "admin_user",
+          password: "password123",
+          email: "admin@example.com",
+          phone: "+1234567890",
+          role: "admin"
+        })
+
+      %{admin: admin}
+    end
+
+    test "returns true when user owns the trip", %{admin: admin} do
+      # Create a trip for the admin
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Madrid",
+        destination_city: "Paris",
+        departure_time:
+          DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second),
+        arrival_time: DateTime.utc_now() |> DateTime.add(26, :hour) |> DateTime.truncate(:second),
+        price: Decimal.new("150.00"),
+        co2_pollution: Decimal.new("200.00"),
+        trip_dates: [Date.utc_today() |> Date.add(1)],
+        available_tickets: 100,
+        admin_id: admin.id
+      }
+
+      {:ok, trip} = Earthscanner.Trips.create_trip(trip_attrs)
+
+      assert Accounts.owns_trip?(admin, trip.id)
+    end
+
+    test "returns false when user does not own the trip", %{admin: admin} do
+      # Create another admin
+      {:ok, other_admin} =
+        Accounts.create_user(%{
+          username: "other_admin",
+          password: "password123",
+          email: "other@example.com",
+          phone: "+1234567890",
+          role: "admin"
+        })
+
+      # Create a trip for the other admin
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Madrid",
+        destination_city: "Paris",
+        departure_time:
+          DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second),
+        arrival_time: DateTime.utc_now() |> DateTime.add(26, :hour) |> DateTime.truncate(:second),
+        price: Decimal.new("150.00"),
+        co2_pollution: Decimal.new("200.00"),
+        trip_dates: [Date.utc_today() |> Date.add(1)],
+        available_tickets: 100,
+        admin_id: other_admin.id
+      }
+
+      {:ok, trip} = Earthscanner.Trips.create_trip(trip_attrs)
+
+      refute Accounts.owns_trip?(admin, trip.id)
+    end
+
+    test "returns false when trip does not exist", %{admin: admin} do
+      refute Accounts.owns_trip?(admin, 999_999)
+    end
+  end
 end

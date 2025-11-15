@@ -118,3 +118,67 @@ function handleOutsideClick(event) {
     }
   }
 }
+
+// Delete Modal Functions
+let currentTripId = null;
+
+window.openDeleteModal = function(tripId, tripName) {
+  currentTripId = tripId;
+  const modal = document.getElementById('delete-modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalMessage = document.getElementById('modal-message');
+
+  modalTitle.textContent = `Delete Trip: ${tripName}`;
+  modalMessage.textContent = `Are you sure you want to delete the trip "${tripName}"? This action cannot be undone and will remove all associated data.`;
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+};
+
+window.closeDeleteModal = function() {
+  const modal = document.getElementById('delete-modal');
+  modal.classList.add('hidden');
+  document.body.style.overflow = 'auto';
+  currentTripId = null;
+};
+
+window.confirmDelete = function() {
+  if (currentTripId) {
+    const form = document.getElementById(`delete-form-${currentTripId}`);
+    if (form) {
+      form.submit();
+    }
+  }
+  closeDeleteModal();
+};
+
+// Event listeners for modal buttons
+document.addEventListener('DOMContentLoaded', function() {
+  const cancelButton = document.getElementById('cancel-delete');
+  const confirmButton = document.getElementById('confirm-delete');
+  const modal = document.getElementById('delete-modal');
+
+  if (cancelButton) {
+    cancelButton.addEventListener('click', closeDeleteModal);
+  }
+
+  if (confirmButton) {
+    confirmButton.addEventListener('click', confirmDelete);
+  }
+
+  // Close modal when clicking outside
+  if (modal) {
+    modal.addEventListener('click', function(event) {
+      if (event.target === modal) {
+        closeDeleteModal();
+      }
+    });
+  }
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+      closeDeleteModal();
+    }
+  });
+});

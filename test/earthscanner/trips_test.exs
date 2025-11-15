@@ -298,6 +298,29 @@ defmodule Earthscanner.TripsTest do
       assert_raise Ecto.NoResultsError, fn -> Trips.get_trip!(trip.id) end
     end
 
+    test "delete_trip/1 returns error when trip doesn't exist" do
+      # Create a trip and delete it
+      trip = trip_fixture()
+      {:ok, _} = Trips.delete_trip(trip)
+
+      # Try to delete the same trip again - this will raise Ecto.StaleEntryError
+      # which indicates the trip no longer exists
+      assert_raise Ecto.StaleEntryError, fn ->
+        Trips.delete_trip(trip)
+      end
+    end
+
+    test "delete_trip/1 handles associated data correctly" do
+      # Since we chose Option B: Allow deletion and let database constraints handle associated data
+      # This test verifies that deletion succeeds even if associated data exists
+      # In future sprints when bookings/reviews/alerts are added, they should be deleted via CASCADE
+      trip = trip_fixture()
+
+      # For now, just verify successful deletion
+      assert {:ok, %Trip{}} = Trips.delete_trip(trip)
+      assert Trips.get_trip(trip.id) == nil
+    end
+
     test "change_trip/1 returns a trip changeset" do
       trip = trip_fixture()
       assert %Ecto.Changeset{} = Trips.change_trip(trip)

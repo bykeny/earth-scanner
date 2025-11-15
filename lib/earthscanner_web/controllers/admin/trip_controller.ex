@@ -10,7 +10,8 @@ defmodule EarthscannerWeb.Admin.TripController do
   end
 
   def future(conn, _params) do
-    admin_id = conn.assigns.current_user.id
+    current_user = conn.assigns.current_user
+    admin_id = current_user.id
     trips = Trips.list_future_trips_by_admin(admin_id)
     render(conn, :future, trips: trips)
   end
@@ -103,6 +104,30 @@ defmodule EarthscannerWeb.Admin.TripController do
           conn
           |> put_flash(:error, "Failed to update trip. Please check the errors below.")
           |> render(:edit, trip: trip, changeset: changeset)
+      end
+    end
+  end
+
+  def delete(conn, %{"id" => id}) do
+    trip = Trips.get_trip!(id)
+    current_user = conn.assigns.current_user
+
+    # Ensure admin can only delete their own trips
+    if trip.admin_id != current_user.id do
+      conn
+      |> put_flash(:error, "You can only delete your own trips.")
+      |> redirect(to: ~p"/admin/trips/future")
+    else
+      case Trips.delete_trip(trip) do
+        {:ok, _trip} ->
+          conn
+          |> put_flash(:info, "Trip deleted successfully.")
+          |> redirect(to: ~p"/admin/trips/future")
+
+        {:error, _changeset} ->
+          conn
+          |> put_flash(:error, "Failed to delete trip.")
+          |> redirect(to: ~p"/admin/trips/future")
       end
     end
   end
