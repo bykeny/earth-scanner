@@ -184,4 +184,16 @@ defmodule Earthscanner.Trips do
   def change_trip(%Trip{} = trip, attrs \\ %{}) do
     Trip.changeset(trip, attrs)
   end
+
+  def search_trips(source, destination) do
+    now = DateTime.utc_now()
+
+    from(t in Trip,
+      where: ilike(t.source_city, ^"%#{source}%"),
+      where: ilike(t.destination_city, ^"%#{destination}%"),
+      where: t.departure_time >= ^now,
+      order_by: [asc: t.departure_time]
+    )
+    |> Repo.all()
+  end
 end

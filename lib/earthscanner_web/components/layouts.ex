@@ -152,7 +152,19 @@ defmodule EarthscannerWeb.Layouts do
     <nav class="navbar flex items-center justify-between px-8 py-3 bg-white shadow">
       <!-- Left Section: Logo + Admin Links -->
       <div class="flex items-center space-x-10">
-        <!-- Logo -->
+        <!-- Regular User Navigation -->
+        <%= if @current_user && @current_user.role == "regular" do %>
+          <div class="flex items-center space-x-6 ml-6">
+            <.link
+              navigate={~p"/search"}
+              class="nav-link"
+            >
+              Search Trips
+            </.link>
+          </div>
+        <% end %>
+
+    <!-- Logo -->
         <div class="brand-logo flex items-center space-x-2">
           <span class="text-2xl">🌍</span>
           <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
@@ -204,7 +216,8 @@ defmodule EarthscannerWeb.Layouts do
       <%= if @current_user && @current_user.role == "regular" do %>
         <div class="mobile-quick-search"><.quick_search /></div>
       <% end %>
-      <!-- Right Section: Auth Links -->
+
+    <!-- Right Section: Auth Links -->
       <div class="flex items-center space-x-5">
         <%= if @current_user do %>
           <span class="text-gray-700">Hello, {@current_user.username}!</span>

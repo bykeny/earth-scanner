@@ -1,0 +1,35 @@
+<h1 class="text-2xl font-bold mb-4">Search Trips</h1>
+
+<.form for={%{}} as={:search} method="post" action={~p"/search"}>
+  <.input
+    name="search[source_city]"
+    label="From"
+    value=""
+    required
+  />
+
+  <.input
+    name="search[destination_city]"
+    label="To"
+    value=""
+    required
+  />
+
+  <.button class="mt-4">Search</.button>
+</.form>
+
+<hr class="my-6" />
+
+<%= if assigns[:results] do %>
+  <h2 class="text-xl font-semibold mb-2">{@count} trips found</h2>
+
+  <%= if @count == 0 do %>
+    <p>No trips found.</p>
+  <% else %>
+    <div class="flex flex-col gap-4">
+      <%= for trip <- @results do %>
+        <.trip_card trip={trip} />
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

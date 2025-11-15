@@ -389,4 +389,74 @@ defmodule Earthscanner.TripsTest do
       assert Enum.at(result, 2).id == trip3.id
     end
   end
+
+  describe "search_trips/2" do
+    test "returns only future trips matching source and destination" do
+      # Past trip
+      trip_fixture(%{
+        source_city: "Tartu",
+        destination_city: "Tallinn",
+        departure_time: DateTime.add(DateTime.utc_now(), -3600)
+      })
+
+      # Future trip
+      t2 =
+        trip_fixture(%{
+          source_city: "Tartu",
+          destination_city: "Tallinn",
+          departure_time: DateTime.add(DateTime.utc_now(), 3600)
+        })
+
+      results = Trips.search_trips("Tartu", "Tallinn")
+
+      assert length(results) == 1
+      assert hd(results).id == t2.id
+    end
+
+    test "is case-insensitive when matching city names" do
+      t =
+        trip_fixture(%{
+          source_city: "TARTU",
+          destination_city: "TALLINN",
+          departure_time: DateTime.add(DateTime.utc_now(), 3600)
+        })
+
+      results = Trips.search_trips("tartu", "tallinn")
+
+      assert length(results) == 1
+      assert hd(results).id == t.id
+    end
+
+    test "returns empty list when no trips match" do
+      trip_fixture(%{
+        source_city: "Helsinki",
+        destination_city: "Stockholm",
+        departure_time: DateTime.add(DateTime.utc_now(), 3600)
+      })
+
+      results = Trips.search_trips("Tartu", "Tallinn")
+
+      assert results == []
+    end
+
+    test "returns trips ordered by departure_time ascending" do
+      t1 =
+        trip_fixture(%{
+          source_city: "Tartu",
+          destination_city: "Tallinn",
+          departure_time: DateTime.add(DateTime.utc_now(), 7200)
+        })
+
+      t2 =
+        trip_fixture(%{
+          source_city: "Tartu",
+          destination_city: "Tallinn",
+          departure_time: DateTime.add(DateTime.utc_now(), 3600)
+        })
+
+      results = Trips.search_trips("Tartu", "Tallinn")
+
+      assert results == [t2, t1]
+    end
+  end
 end
