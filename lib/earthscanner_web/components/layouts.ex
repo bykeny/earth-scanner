@@ -163,7 +163,7 @@ defmodule EarthscannerWeb.Layouts do
             </.link>
           </div>
         <% end %>
-
+        
     <!-- Logo -->
         <div class="brand-logo flex items-center space-x-2">
           <span class="text-2xl">🌍</span>
@@ -216,7 +216,7 @@ defmodule EarthscannerWeb.Layouts do
       <%= if @current_user && @current_user.role == "regular" do %>
         <div class="mobile-quick-search"><.quick_search /></div>
       <% end %>
-
+      
     <!-- Right Section: Auth Links -->
       <div class="flex items-center space-x-5">
         <%= if @current_user do %>
