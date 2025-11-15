@@ -52,7 +52,7 @@ defmodule EarthscannerWeb.Admin.TripController do
     final_params = Map.put(trip_params_with_dates, "admin_id", admin_id)
 
     case Trips.create_trip(final_params) do
-      {:ok} ->
+      {:ok, trip} ->
         conn
         |> put_flash(:info, "Trip created successfully.")
         |> redirect(to: ~p"/admin/trips")
