@@ -132,6 +132,30 @@ defmodule EarthscannerWeb.Admin.TripController do
     end
   end
 
+  def recommendation(conn, %{
+        "transportation_mean" => transport,
+        "source_city" => source,
+        "destination_city" => dest,
+        "departure_time" => departure,
+        "arrival_time" => arrival
+      }) do
+    # Calculate duration in minutes
+    {:ok, departure_dt, _} = DateTime.from_iso8601(departure <> ":00Z")
+    {:ok, arrival_dt, _} = DateTime.from_iso8601(arrival <> ":00Z")
+    duration_minutes = DateTime.diff(arrival_dt, departure_dt, :minute)
+
+    trip_attrs = %{
+      transportation_mean: transport,
+      source_city: source,
+      destination_city: dest,
+      duration_minutes: duration_minutes
+    }
+
+    result = Trips.calculate_recommended_price(trip_attrs)
+
+    json(conn, result)
+  end
+
   defp handle_picture_upload(%{"picture" => %Plug.Upload{} = upload} = params) do
     # Create uploads directory if it doesn't exist
     upload_dir = Path.join(["priv", "static", "uploads", "trips"])

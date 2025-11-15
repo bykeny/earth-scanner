@@ -482,4 +482,305 @@ defmodule Earthscanner.TripsTest do
       assert results == [t2, t1]
     end
   end
+
+  describe "calculate_recommended_price/1" do
+    test "returns average price when similar trips exist" do
+      admin = admin_fixture()
+
+      # Create similar trips
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("100.00"),
+        admin_id: admin.id
+      })
+
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("200.00"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      assert result.recommended_price == Decimal.new("150.00")
+      assert result.count == 2
+    end
+
+    test "returns nil when no similar trips found" do
+      trip_attrs = %{
+        transportation_mean: "bus",
+        source_city: "Unknown",
+        destination_city: "Nowhere",
+        duration_minutes: 60
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      assert result.recommended_price == nil
+      assert result.count == 0
+      assert result.message == "No similar trips found"
+    end
+
+    test "filters trips by transportation mean" do
+      admin = admin_fixture()
+
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+
+      # Plane trip
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("100.00"),
+        admin_id: admin.id
+      })
+
+      # Bus trip with same cities
+      trip_fixture(%{
+        transportation_mean: "bus",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("50.00"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      assert result.recommended_price == Decimal.new("100.00")
+      assert result.count == 1
+    end
+
+    test "filters trips by cities case-insensitively" do
+      admin = admin_fixture()
+
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "TALLINN",
+        destination_city: "BERLIN",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("150.00"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "tallinn",
+        destination_city: "berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      assert result.recommended_price == Decimal.new("150.00")
+      assert result.count == 1
+    end
+
+    test "filters trips by duration range (±2 hours)" do
+      admin = admin_fixture()
+
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+
+      # Trip with 120 minutes duration
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: DateTime.add(departure, 120, :minute) |> DateTime.truncate(:second),
+        price: Decimal.new("100.00"),
+        admin_id: admin.id
+      })
+
+      # Trip with 300 minutes duration (outside range)
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: DateTime.add(departure, 300, :minute) |> DateTime.truncate(:second),
+        price: Decimal.new("200.00"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      assert result.recommended_price == Decimal.new("100.00")
+      assert result.count == 1
+    end
+
+    test "includes reverse routes (source/destination swapped)" do
+      admin = admin_fixture()
+
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+
+      # Trip from Berlin to Tallinn
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Berlin",
+        destination_city: "Tallinn",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("150.00"),
+        admin_id: admin.id
+      })
+
+      # Trip from Tallinn to Berlin
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("160.00"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      # Should include both trips (average of 150 + 160 = 155)
+      assert result.recommended_price == Decimal.new("155.00")
+      assert result.count == 2
+    end
+
+    test "handles price outliers correctly by calculating average" do
+      admin = admin_fixture()
+
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+
+      # Normal prices
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("100.00"),
+        admin_id: admin.id
+      })
+
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("120.00"),
+        admin_id: admin.id
+      })
+
+      # Outlier price
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("1000.00"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      # Average of 100 + 120 + 1000 = 1220 / 3 = 406.666... rounded to 2 decimal places = 406.67
+      assert result.recommended_price == Decimal.new("406.67")
+      assert result.count == 3
+    end
+
+    test "returns correct average with decimal precision" do
+      admin = admin_fixture()
+
+      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("10.50"),
+        admin_id: admin.id
+      })
+
+      trip_fixture(%{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        departure_time: departure,
+        arrival_time: arrival,
+        price: Decimal.new("20.75"),
+        admin_id: admin.id
+      })
+
+      trip_attrs = %{
+        transportation_mean: "plane",
+        source_city: "Tallinn",
+        destination_city: "Berlin",
+        duration_minutes: 120
+      }
+
+      result = Trips.calculate_recommended_price(trip_attrs)
+
+      # Average of 10.50 + 20.75 = 15.625
+      assert result.recommended_price == Decimal.new("15.63")
+      assert result.count == 2
+    end
+  end
 end

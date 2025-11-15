@@ -202,4 +202,74 @@ defmodule Earthscanner.Trips do
     )
     |> Repo.all()
   end
+
+  @doc """
+  Calculates the recommended price for a trip based on similar trips.
+
+  ## Examples
+
+      iex> calculate_recommended_price(%{transportation_mean: "plane", source_city: "Tallinn", destination_city: "Berlin", duration_minutes: 120})
+      %{recommended_price: 150.0, count: 5}
+
+      iex> calculate_recommended_price(%{transportation_mean: "bus", source_city: "Unknown", destination_city: "Nowhere", duration_minutes: 60})
+      %{recommended_price: nil, count: 0, message: "No similar trips found"}
+
+  """
+  def calculate_recommended_price(trip_attrs) do
+    similar_trips = find_similar_trips(trip_attrs)
+
+    case similar_trips do
+      [] ->
+        %{recommended_price: nil, count: 0, message: "No similar trips found"}
+
+      trips ->
+        prices = Enum.map(trips, &Decimal.to_float/1)
+        average_price = Enum.sum(prices) / length(prices)
+
+        %{
+          recommended_price: Decimal.from_float(average_price) |> Decimal.round(2),
+          count: length(trips)
+        }
+    end
+  end
+
+  @doc """
+  Builds a query to find similar trips based on transportation mean, cities, and duration range.
+
+  Similar trips are defined as:
+  - Same transportation mean
+  - Same source and destination cities (case-insensitive, allowing reverse routes)
+  - Duration within ±2 hours of the given duration
+  - Selects only the price field for efficiency
+  """
+  def build_similar_trips_query(%{
+        transportation_mean: transport,
+        source_city: source,
+        destination_city: dest,
+        duration_minutes: duration
+      }) do
+    # ±2 hours
+    duration_min = duration - 120
+    duration_max = duration + 120
+
+    from(t in Trip,
+      where: t.transportation_mean == ^transport,
+      where:
+        (ilike(t.source_city, ^source) and ilike(t.destination_city, ^dest)) or
+          (ilike(t.source_city, ^dest) and ilike(t.destination_city, ^source)),
+      where: t.duration_minutes >= ^duration_min,
+      where: t.duration_minutes <= ^duration_max,
+      select: t.price
+    )
+  end
+
+  @doc """
+  Finds similar trips based on the given trip attributes.
+  Returns a list of price decimals.
+  """
+  def find_similar_trips(trip_attrs) do
+    trip_attrs
+    |> build_similar_trips_query()
+    |> Repo.all()
+  end
 end

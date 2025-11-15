@@ -181,4 +181,141 @@ document.addEventListener('DOMContentLoaded', function() {
       closeDeleteModal();
     }
   });
+
+  // Price recommendation functionality
+  const getRecommendationBtn = document.getElementById('get-recommendation-btn');
+  const useRecommendedPriceBtn = document.getElementById('use-recommended-price-btn');
+
+  // Function to check if required fields are filled
+  function checkRequiredFields() {
+    const transportSelect = document.querySelector('select[name="trip[transportation_mean]"]');
+    const departureInput = document.querySelector('input[name="trip[departure_time]"]');
+    const arrivalInput = document.querySelector('input[name="trip[arrival_time]"]');
+
+    const transportFilled = transportSelect && transportSelect.value !== '';
+    const departureFilled = departureInput && departureInput.value !== '';
+    const arrivalFilled = arrivalInput && arrivalInput.value !== '';
+
+    return transportFilled && departureFilled && arrivalFilled;
+  }
+
+  // Function to enable/disable recommendation button
+  function updateRecommendationButton() {
+    if (getRecommendationBtn) {
+      getRecommendationBtn.disabled = !checkRequiredFields();
+    }
+  }
+
+  // Add event listeners to required fields
+  const transportSelect = document.querySelector('select[name="trip[transportation_mean]"]');
+  const departureInput = document.querySelector('input[name="trip[departure_time]"]');
+  const arrivalInput = document.querySelector('input[name="trip[arrival_time]"]');
+
+  if (transportSelect) {
+    transportSelect.addEventListener('change', updateRecommendationButton);
+  }
+  if (departureInput) {
+    departureInput.addEventListener('input', updateRecommendationButton);
+  }
+  if (arrivalInput) {
+    arrivalInput.addEventListener('input', updateRecommendationButton);
+  }
+
+  // Initial check
+  updateRecommendationButton();
+
+  if (getRecommendationBtn) {
+  getRecommendationBtn.addEventListener('click', function() {
+    // Show loading indicator and hide other messages
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const successMessage = document.getElementById('success-message');
+    const errorMessage = document.getElementById('error-message');
+    const recommendationResult = document.getElementById('recommendation-result');
+
+    loadingIndicator.style.display = 'inline';
+    successMessage.style.display = 'none';
+    errorMessage.style.display = 'none';
+    getRecommendationBtn.disabled = true;
+
+    // Simulate API call delay
+    setTimeout(function() {
+      loadingIndicator.style.display = 'none';
+      getRecommendationBtn.disabled = false;
+
+      // Get form data for the recommendation request
+      const transportSelect = document.querySelector('select[name="trip[transportation_mean]"]');
+      const sourceCityInput = document.querySelector('input[name="trip[source_city]"]');
+      const destinationCityInput = document.querySelector('input[name="trip[destination_city]"]');
+      const departureInput = document.querySelector('input[name="trip[departure_time]"]');
+      const arrivalInput = document.querySelector('input[name="trip[arrival_time]"]');
+
+      const formData = {
+        transportation_mean: transportSelect ? transportSelect.value : '',
+        source_city: sourceCityInput ? sourceCityInput.value : '',
+        destination_city: destinationCityInput ? destinationCityInput.value : '',
+        departure_time: departureInput ? departureInput.value : '',
+        arrival_time: arrivalInput ? arrivalInput.value : ''
+      };
+
+      // Make AJAX call to get recommendation
+      fetch('/admin/trips/recommendation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify(formData)
+      })
+      .then(response => response.json())
+      .then(data => {
+        const recommendationContent = document.getElementById('recommendation-content');
+        const noRecommendationMessage = document.getElementById('no-recommendation-message');
+        const recommendedPriceValue = document.getElementById('recommended-price-value');
+        const similarTripsCount = document.getElementById('similar-trips-count');
+
+        if (data.error) {
+          // Show error message
+          errorMessage.textContent = data.error;
+          errorMessage.style.display = 'block';
+          recommendationResult.style.display = 'none';
+        } else if (data.recommended_price) {
+          // Show recommendation
+          recommendedPriceValue.textContent = '€' + data.recommended_price;
+          similarTripsCount.textContent = data.count;
+          recommendationContent.style.display = 'block';
+          noRecommendationMessage.style.display = 'none';
+          if (useRecommendedPriceBtn) useRecommendedPriceBtn.disabled = false;
+          successMessage.style.display = 'block';
+          recommendationResult.style.display = 'block';
+        } else {
+          // Show no recommendation message
+          recommendationContent.style.display = 'none';
+          noRecommendationMessage.style.display = 'block';
+          if (useRecommendedPriceBtn) useRecommendedPriceBtn.disabled = true;
+          successMessage.style.display = 'block';
+          recommendationResult.style.display = 'block';
+        }
+      })
+      .catch(error => {
+        console.error('Error fetching recommendation:', error);
+        errorMessage.textContent = 'Failed to calculate recommendation. Please try again.';
+        errorMessage.style.display = 'block';
+        recommendationResult.style.display = 'none';
+      });
+    }, 1500); // Simulate 1.5 second delay
+  });
+  }
+
+  if (useRecommendedPriceBtn) {
+    useRecommendedPriceBtn.addEventListener('click', function() {
+      const recommendedPriceValue = document.getElementById('recommended-price-value');
+      const priceInput = document.querySelector('input[name="trip[price]"]');
+
+      if (recommendedPriceValue && priceInput) {
+        // Extract numeric value from the displayed price (remove € symbol)
+        const recommendedPrice = recommendedPriceValue.textContent.replace('€', '').trim();
+        priceInput.value = recommendedPrice;
+      }
+    });
+  }
 });

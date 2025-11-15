@@ -131,15 +131,71 @@
 
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Price (€) *</label>
-      <input
-        type="number"
-        name="trip[price]"
-        step="0.01"
-        min="0.01"
-        required
-        value={Phoenix.HTML.Form.normalize_value("number", @trip.price)}
-        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
-      />
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <input
+          type="number"
+          name="trip[price]"
+          step="0.01"
+          min="0.01"
+          required
+          value={Phoenix.HTML.Form.normalize_value("number", @trip.price)}
+          style="flex: 1; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
+        />
+        <button
+          type="button"
+          id="get-recommendation-btn"
+          style="padding: 0.5rem 1rem; background: #6b7280; color: white; font-weight: 600; border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 0.25rem;"
+          disabled
+          title="Calculates an average price based on similar trips in the database."
+        >
+          💡 Get Recommendation
+        </button>
+        <span id="loading-indicator" style="display: none; color: #6b7280; font-size: 0.875rem;">
+          Calculating...
+        </span>
+        <div
+          id="success-message"
+          style="display: none; color: #059669; font-size: 0.875rem; font-weight: 500;"
+        >
+          ✓ Recommendation calculated!
+        </div>
+        <div
+          id="error-message"
+          style="display: none; color: #dc2626; font-size: 0.875rem; font-weight: 500;"
+        >
+        </div>
+      </div>
+
+      <div
+        id="recommendation-result"
+        style="display: none; margin-top: 1rem; padding: 1rem; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px;"
+      >
+        <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">
+          Price Recommendation
+        </h4>
+        <div id="recommendation-content">
+          <p style="margin-bottom: 0.5rem;">
+            Recommended Price: <strong><span id="recommended-price-value">€0.00</span></strong>
+          </p>
+          <p style="margin-bottom: 1rem; color: #6b7280; font-size: 0.875rem;">
+            Based on <span id="similar-trips-count">0</span> similar trips
+          </p>
+          <button
+            type="button"
+            id="use-recommended-price-btn"
+            style="padding: 0.5rem 1rem; background: #059669; color: white; font-weight: 600; border: none; border-radius: 4px; cursor: pointer;"
+          >
+            Use This Price
+          </button>
+        </div>
+        <div
+          id="no-recommendation-message"
+          style="display: none; color: #6b7280; font-style: italic;"
+        >
+          No similar trips found for recommendation.
+        </div>
+      </div>
+
       <%= if @changeset.errors[:price] do %>
         <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
           {translate_error(@changeset.errors[:price])}
