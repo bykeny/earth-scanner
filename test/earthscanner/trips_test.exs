@@ -302,5 +302,91 @@ defmodule Earthscanner.TripsTest do
       trip = trip_fixture()
       assert %Ecto.Changeset{} = Trips.change_trip(trip)
     end
+
+    # FR-08: View Past Trips
+
+    test "list_past_trips_by_admin/1 returns only past trips for specific admin" do
+      admin1 = admin_fixture()
+      admin2 = admin_fixture()
+
+      # Create past trip for admin1
+      past_departure = DateTime.utc_now() |> DateTime.add(-2, :day) |> DateTime.truncate(:second)
+      past_arrival = DateTime.add(past_departure, 2, :hour) |> DateTime.truncate(:second)
+
+      past_trip_admin1 =
+        trip_fixture(%{
+          departure_time: past_departure,
+          arrival_time: past_arrival,
+          admin_id: admin1.id
+        })
+
+      # Create past trip for admin2
+      _past_trip_admin2 =
+        trip_fixture(%{
+          departure_time: past_departure,
+          arrival_time: past_arrival,
+          admin_id: admin2.id
+        })
+
+      # Create future trip for admin1
+      trip_fixture(%{admin_id: admin1.id})
+
+      # Get past trips for admin1
+      result = Trips.list_past_trips_by_admin(admin1.id)
+
+      assert length(result) == 1
+      assert hd(result).id == past_trip_admin1.id
+      assert hd(result).admin_id == admin1.id
+    end
+
+    test "list_past_trips_by_admin/1 returns empty list when admin has no past trips" do
+      admin = admin_fixture()
+
+      # Create only future trips
+      trip_fixture(%{admin_id: admin.id})
+
+      result = Trips.list_past_trips_by_admin(admin.id)
+      assert result == []
+    end
+
+    test "list_past_trips_by_admin/1 orders trips by departure time desc" do
+      admin = admin_fixture()
+
+      # Create multiple past trips
+      trip1_departure = DateTime.utc_now() |> DateTime.add(-5, :day) |> DateTime.truncate(:second)
+      trip2_departure = DateTime.utc_now() |> DateTime.add(-2, :day) |> DateTime.truncate(:second)
+
+      trip3_departure =
+        DateTime.utc_now() |> DateTime.add(-10, :day) |> DateTime.truncate(:second)
+
+      trip1 =
+        trip_fixture(%{
+          departure_time: trip1_departure,
+          arrival_time: DateTime.add(trip1_departure, 2, :hour) |> DateTime.truncate(:second),
+          admin_id: admin.id
+        })
+
+      trip2 =
+        trip_fixture(%{
+          departure_time: trip2_departure,
+          arrival_time: DateTime.add(trip2_departure, 2, :hour) |> DateTime.truncate(:second),
+          admin_id: admin.id
+        })
+
+      trip3 =
+        trip_fixture(%{
+          departure_time: trip3_departure,
+          arrival_time: DateTime.add(trip3_departure, 2, :hour) |> DateTime.truncate(:second),
+          admin_id: admin.id
+        })
+
+      result = Trips.list_past_trips_by_admin(admin.id)
+
+      assert length(result) == 3
+      # Most recent first
+      assert Enum.at(result, 0).id == trip2.id
+      assert Enum.at(result, 1).id == trip1.id
+      assert Enum.at(result, 2).id == trip3.id
+    end
   end
 end

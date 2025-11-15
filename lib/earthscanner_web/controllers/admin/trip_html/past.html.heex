@@ -1,3 +1,96 @@
-<h1>Coming in Sprint 3</h1>
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div class="py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Past Trips</h1>
+    <p class="text-gray-600 mb-6">Review your completed trips</p>
 
-<p>This page will support trip management functionality for admins.</p>
+    <%= if Enum.empty?(@trips) do %>
+      <div class="text-center py-12">
+        <svg
+          class="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+          />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No past trips</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          You haven't created any trips that have departed yet.
+        </p>
+      </div>
+    <% else %>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <%= for trip <- @trips do %>
+          <div class="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
+            <%= if trip.picture do %>
+              <img
+                src={trip.picture}
+                alt={"#{trip.source_city} to #{trip.destination_city}"}
+                class="w-full h-48 object-cover"
+              />
+            <% else %>
+              <div class="w-full h-48 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                <svg
+                  class="h-16 w-16 text-blue-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                  />
+                </svg>
+              </div>
+            <% end %>
+
+            <div class="p-5">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="text-lg font-semibold text-gray-900">
+                    {trip.source_city} → {trip.destination_city}
+                  </h3>
+                  <p class="mt-1 text-sm text-gray-500">
+                    {Calendar.strftime(trip.departure_time, "%B %d, %Y at %I:%M %p")}
+                  </p>
+                </div>
+
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                  {String.capitalize(trip.transportation_mean)}
+                </span>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p class="text-gray-500">Duration</p>
+                  <p class="font-medium text-gray-900">
+                    {format_duration(trip.duration_minutes)}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-gray-500">Price</p>
+                  <p class="font-medium text-gray-900">€{trip.price}</p>
+                </div>
+                <div>
+                  <p class="text-gray-500">CO₂</p>
+                  <p class="font-medium text-gray-900">{trip.co2_pollution} kg</p>
+                </div>
+                <div>
+                  <p class="text-gray-500">Tickets</p>
+                  <p class="font-medium text-gray-900">{trip.available_tickets}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -15,7 +15,8 @@ defmodule EarthscannerWeb.Admin.TripController do
   end
 
   def past(conn, _params) do
-    trips = Trips.list_past_trips()
+    admin_id = conn.assigns.current_user.id
+    trips = Trips.list_past_trips_by_admin(admin_id)
     render(conn, :past, trips: trips)
   end
 
