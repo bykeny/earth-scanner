@@ -509,7 +509,8 @@ defmodule Earthscanner.Trips do
 
   defp calculate_recommendations(%Trip{} = current_trip, limit) do
     now = DateTime.utc_now()
-    price_range = Decimal.mult(current_trip.price, Decimal.new("0.2"))  # ±20%
+    # ±20%
+    price_range = Decimal.mult(current_trip.price, Decimal.new("0.2"))
     min_price = Decimal.sub(current_trip.price, price_range)
     max_price = Decimal.add(current_trip.price, price_range)
 
@@ -534,25 +535,32 @@ defmodule Earthscanner.Trips do
   defp calculate_similarity_score(%Trip{} = candidate, %Trip{} = current) do
     source_score = city_similarity_score(candidate.source_city, current.source_city)
     dest_score = city_similarity_score(candidate.destination_city, current.destination_city)
-    transport_score = transportation_similarity_score(candidate.transportation_mean, current.transportation_mean)
+
+    transport_score =
+      transportation_similarity_score(candidate.transportation_mean, current.transportation_mean)
 
     # Weighted scoring: cities more important than transport
-    (source_score * 0.4) + (dest_score * 0.4) + (transport_score * 0.2)
+    source_score * 0.4 + dest_score * 0.4 + transport_score * 0.2
   end
 
   defp city_similarity_score(city1, city2) do
     cond do
-      String.downcase(city1) == String.downcase(city2) -> 1.0  # Exact match
-      city_nearby?(city1, city2) -> 0.7  # Nearby cities
-      true -> 0.0  # Different cities
+      # Exact match
+      String.downcase(city1) == String.downcase(city2) -> 1.0
+      # Nearby cities
+      city_nearby?(city1, city2) -> 0.7
+      # Different cities
+      true -> 0.0
     end
   end
 
   defp transportation_similarity_score(transport1, transport2) do
     if String.downcase(transport1) == String.downcase(transport2) do
-      1.0  # Same transportation
+      # Same transportation
+      1.0
     else
-      0.3  # Different transportation (still some similarity)
+      # Different transportation (still some similarity)
+      0.3
     end
   end
 
@@ -564,7 +572,7 @@ defmodule Earthscanner.Trips do
     city2_down = String.downcase(city2)
 
     String.contains?(city1_down, city2_down) or
-    String.contains?(city2_down, city1_down) or
-    String.jaro_distance(city1_down, city2_down) > 0.8
+      String.contains?(city2_down, city1_down) or
+      String.jaro_distance(city1_down, city2_down) > 0.8
   end
 end

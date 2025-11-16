@@ -254,29 +254,31 @@ defmodule EarthscannerWeb.TripControllerTest do
       future_base = DateTime.add(DateTime.utc_now(), 7, :day)
       future_arrival_base = DateTime.add(future_base, 2, :hour)
 
-      base_trip = trip_fixture(%{
-        source_city: "Paris",
-        destination_city: "Berlin",
-        price: Decimal.new("100.0"),
-        transportation_mean: "train",
-        departure_time: future_base,
-        arrival_time: future_arrival_base,
-        admin_id: admin.id
-      })
+      base_trip =
+        trip_fixture(%{
+          source_city: "Paris",
+          destination_city: "Berlin",
+          price: Decimal.new("100.0"),
+          transportation_mean: "train",
+          departure_time: future_base,
+          arrival_time: future_arrival_base,
+          admin_id: admin.id
+        })
 
       # Create similar trip for recommendations with future dates
       future_similar = DateTime.add(DateTime.utc_now(), 8, :day)
       future_arrival_similar = DateTime.add(future_similar, 2, :hour)
 
-      similar_trip = trip_fixture(%{
-        source_city: "Paris",
-        destination_city: "Berlin",
-        price: Decimal.new("90.0"),
-        transportation_mean: "train",
-        departure_time: future_similar,
-        arrival_time: future_arrival_similar,
-        admin_id: admin.id
-      })
+      similar_trip =
+        trip_fixture(%{
+          source_city: "Paris",
+          destination_city: "Berlin",
+          price: Decimal.new("90.0"),
+          transportation_mean: "train",
+          departure_time: future_similar,
+          arrival_time: future_arrival_similar,
+          admin_id: admin.id
+        })
 
       %{
         admin: admin,
@@ -286,7 +288,11 @@ defmodule EarthscannerWeb.TripControllerTest do
       }
     end
 
-    test "shows recommendations to regular users", %{conn: conn, regular_user: regular_user, base_trip: base_trip} do
+    test "shows recommendations to regular users", %{
+      conn: conn,
+      regular_user: regular_user,
+      base_trip: base_trip
+    } do
       conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{base_trip.id}")
 
       assert html_response(conn, 200)
@@ -300,14 +306,23 @@ defmodule EarthscannerWeb.TripControllerTest do
       refute conn.resp_body =~ "Similar Trips You Might Like"
     end
 
-    test "does not show recommendations to admin users", %{conn: conn, admin: admin, base_trip: base_trip} do
+    test "does not show recommendations to admin users", %{
+      conn: conn,
+      admin: admin,
+      base_trip: base_trip
+    } do
       conn = conn |> log_in_user(admin) |> get(~p"/trips/#{base_trip.id}")
 
       assert html_response(conn, 200)
       refute conn.resp_body =~ "Similar Trips You Might Like"
     end
 
-    test "displays similar trips in recommendations", %{conn: conn, regular_user: regular_user, base_trip: base_trip, similar_trip: similar_trip} do
+    test "displays similar trips in recommendations", %{
+      conn: conn,
+      regular_user: regular_user,
+      base_trip: base_trip,
+      similar_trip: similar_trip
+    } do
       conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{base_trip.id}")
 
       assert html_response(conn, 200)
@@ -317,21 +332,25 @@ defmodule EarthscannerWeb.TripControllerTest do
       assert conn.resp_body =~ similar_trip.destination_city
     end
 
-    test "shows 'No similar trips found' when no recommendations exist", %{conn: conn, regular_user: regular_user} do
+    test "shows 'No similar trips found' when no recommendations exist", %{
+      conn: conn,
+      regular_user: regular_user
+    } do
       # Create isolated trip with no similar trips
       admin = user_fixture(%{role: "admin"})
       future_isolated = DateTime.add(DateTime.utc_now(), 10, :day)
       future_arrival_isolated = DateTime.add(future_isolated, 12, :hour)
 
-      isolated_trip = trip_fixture(%{
-        source_city: "Tokyo",
-        destination_city: "Sydney",
-        price: Decimal.new("999.0"),
-        transportation_mean: "plane",
-        departure_time: future_isolated,
-        arrival_time: future_arrival_isolated,
-        admin_id: admin.id
-      })
+      isolated_trip =
+        trip_fixture(%{
+          source_city: "Tokyo",
+          destination_city: "Sydney",
+          price: Decimal.new("999.0"),
+          transportation_mean: "plane",
+          departure_time: future_isolated,
+          arrival_time: future_arrival_isolated,
+          admin_id: admin.id
+        })
 
       conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{isolated_trip.id}")
 
@@ -340,7 +359,12 @@ defmodule EarthscannerWeb.TripControllerTest do
       assert conn.resp_body =~ "No similar trips found"
     end
 
-    test "recommendations are clickable and link to trip details", %{conn: conn, regular_user: regular_user, base_trip: base_trip, similar_trip: similar_trip} do
+    test "recommendations are clickable and link to trip details", %{
+      conn: conn,
+      regular_user: regular_user,
+      base_trip: base_trip,
+      similar_trip: similar_trip
+    } do
       conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{base_trip.id}")
 
       assert html_response(conn, 200)
