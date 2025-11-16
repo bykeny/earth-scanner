@@ -783,4 +783,166 @@ defmodule Earthscanner.TripsTest do
       assert result.count == 2
     end
   end
+
+  # FR-16: Trip Details View - Unit Tests
+  describe "get_trip/1 with preloads" do
+    setup do
+      # Create an admin user
+      admin = user_fixture(%{role: "admin"})
+
+      # Create a trip
+      trip = trip_fixture(%{admin_id: admin.id})
+
+      %{admin: admin, trip: trip}
+    end
+
+    test "returns trip with preloaded admin when trip exists", %{trip: trip, admin: admin} do
+      result = Trips.get_trip(trip.id)
+
+      assert result.id == trip.id
+      assert result.source_city == trip.source_city
+      assert result.destination_city == trip.destination_city
+      assert result.admin.id == admin.id
+      assert result.admin.username == admin.username
+      assert result.admin.role == "admin"
+    end
+
+    test "returns nil when trip does not exist" do
+      assert Trips.get_trip(99999) == nil
+    end
+
+    test "returns nil for invalid trip id" do
+      assert Trips.get_trip("invalid") == nil
+    end
+
+    test "preloads admin association correctly", %{trip: trip, admin: admin} do
+      result = Trips.get_trip(trip.id)
+
+      # Verify admin is preloaded (not lazy loaded)
+      assert %Ecto.Association.NotLoaded{} != result.admin
+      assert result.admin.username == admin.username
+      assert result.admin.email == admin.email
+    end
+  end
+
+  describe "trip details display logic" do
+    setup do
+      admin = user_fixture(%{role: "admin"})
+      regular_user = user_fixture(%{role: "regular"})
+
+      %{admin: admin, regular_user: regular_user}
+    end
+
+    test "trip with available tickets", %{admin: admin} do
+      trip =
+        trip_fixture(%{
+          available_tickets: 25,
+          admin_id: admin.id
+        })
+
+      result = Trips.get_trip(trip.id)
+      assert result.available_tickets == 25
+      # Not sold out
+      assert result.available_tickets > 0
+    end
+
+    test "sold out trip", %{admin: admin} do
+      # Create trip with available tickets first, then update to 0 to bypass validation
+      trip =
+        trip_fixture(%{
+          admin_id: admin.id
+        })
+
+      # Update to sold out status
+      {:ok, updated_trip} = Trips.update_trip(trip, %{available_tickets: 0})
+
+      result = Trips.get_trip(updated_trip.id)
+      assert result.available_tickets == 0
+    end
+
+    test "trip with all required attributes", %{admin: admin} do
+      departure = DateTime.utc_now() |> DateTime.add(7, :day) |> DateTime.truncate(:second)
+      arrival = DateTime.add(departure, 4, :hour) |> DateTime.truncate(:second)
+
+      trip =
+        trip_fixture(%{
+          picture: "/uploads/test_trip.jpg",
+          transportation_mean: "plane",
+          source_city: "Miami",
+          destination_city: "Seattle",
+          departure_time: departure,
+          arrival_time: arrival,
+          price: Decimal.new("425.00"),
+          co2_pollution: Decimal.new("180.7"),
+          trip_dates: [Date.utc_today() |> Date.add(7)],
+          available_tickets: 75,
+          admin_id: admin.id
+        })
+
+      result = Trips.get_trip(trip.id)
+
+      # Verify all attributes are properly stored and retrieved
+      assert result.picture == "/uploads/test_trip.jpg"
+      assert result.transportation_mean == "plane"
+      assert result.source_city == "Miami"
+      assert result.destination_city == "Seattle"
+      assert result.departure_time == departure
+      assert result.arrival_time == arrival
+      assert Decimal.equal?(result.price, Decimal.new("425.00"))
+      assert Decimal.equal?(result.co2_pollution, Decimal.new("180.7"))
+      assert result.available_tickets == 75
+      assert result.admin_id == admin.id
+
+      # Verify calculated duration
+      expected_duration = DateTime.diff(arrival, departure, :minute)
+      assert result.duration_minutes == expected_duration
+    end
+  end
+
+  describe "trip ownership verification" do
+    setup do
+      admin1 =
+        user_fixture(%{
+          username: "admin1",
+          email: "admin1@example.com",
+          role: "admin"
+        })
+
+      admin2 =
+        user_fixture(%{
+          username: "admin2",
+          email: "admin2@example.com",
+          role: "admin"
+        })
+
+      trip1 = trip_fixture(%{admin_id: admin1.id})
+      trip2 = trip_fixture(%{admin_id: admin2.id})
+
+      %{admin1: admin1, admin2: admin2, trip1: trip1, trip2: trip2}
+    end
+
+    test "admin owns their own trip", %{admin1: admin1, trip1: trip1} do
+      result = Trips.get_trip(trip1.id)
+      assert result.admin_id == admin1.id
+      assert result.admin.username == admin1.username
+    end
+
+    test "admin does not own another admin's trip", %{
+      admin1: admin1,
+      admin2: admin2,
+      trip1: trip1,
+      trip2: trip2
+    } do
+      result1 = Trips.get_trip(trip1.id)
+      result2 = Trips.get_trip(trip2.id)
+
+      # Verify trip1 belongs to admin1, not admin2
+      assert result1.admin_id == admin1.id
+      assert result1.admin_id != admin2.id
+
+      # Verify trip2 belongs to admin2, not admin1
+      assert result2.admin_id == admin2.id
+      assert result2.admin_id != admin1.id
+    end
+  end
 end

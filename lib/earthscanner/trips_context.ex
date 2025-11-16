@@ -105,7 +105,7 @@ defmodule Earthscanner.Trips do
   def get_trip!(id), do: Repo.get!(Trip, id)
 
   @doc """
-  Gets a single trip.
+  Gets a single trip with preloaded associations.
 
   Returns nil if the Trip does not exist.
 
@@ -118,7 +118,18 @@ defmodule Earthscanner.Trips do
       nil
 
   """
-  def get_trip(id), do: Repo.get(Trip, id)
+  def get_trip(id) when is_integer(id) or is_binary(id) do
+    try do
+      Trip
+      |> where([t], t.id == ^id)
+      |> preload(:admin)
+      |> Repo.one()
+    rescue
+      Ecto.Query.CastError -> nil
+    end
+  end
+
+  def get_trip(_), do: nil
 
   @doc """
   Creates a trip.
@@ -152,7 +163,7 @@ defmodule Earthscanner.Trips do
   """
   def update_trip(%Trip{} = trip, attrs) do
     trip
-    |> Trip.changeset(attrs)
+    |> Trip.update_changeset(attrs)
     |> Repo.update()
   end
 

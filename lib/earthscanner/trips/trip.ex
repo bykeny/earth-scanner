@@ -59,13 +59,69 @@ defmodule Earthscanner.Trips.Trip do
       message: "must be greater than or equal to 0"
     )
     |> validate_number(:available_tickets,
-      greater_than: 0,
-      message: "must be greater than 0"
+      greater_than_or_equal_to: 0,
+      message: "must be greater than or equal to 0"
+    )
+    |> validate_creation_tickets()
+    |> validate_trip_dates()
+    |> validate_times()
+    |> calculate_duration()
+  end
+
+  @doc false
+  def update_changeset(trip, attrs) do
+    trip
+    |> cast(attrs, [
+      :picture,
+      :transportation_mean,
+      :source_city,
+      :destination_city,
+      :departure_time,
+      :arrival_time,
+      :price,
+      :co2_pollution,
+      :trip_dates,
+      :available_tickets,
+      :admin_id
+    ])
+    |> validate_required([
+      :transportation_mean,
+      :source_city,
+      :destination_city,
+      :departure_time,
+      :arrival_time,
+      :price,
+      :co2_pollution,
+      :trip_dates,
+      :available_tickets,
+      :admin_id
+    ])
+    |> validate_inclusion(:transportation_mean, @transportation_means,
+      message: "must be one of: plane, bus, train"
+    )
+    |> validate_number(:price, greater_than: 0, message: "must be greater than 0")
+    |> validate_number(:co2_pollution,
+      greater_than_or_equal_to: 0,
+      message: "must be greater than or equal to 0"
+    )
+    |> validate_number(:available_tickets,
+      greater_than_or_equal_to: 0,
+      message: "must be greater than or equal to 0"
     )
     |> validate_trip_dates()
     |> validate_times()
     |> calculate_duration()
   end
+
+  defp validate_creation_tickets(%{data: %{id: nil}} = changeset) do
+    # For new trips, require at least 1 ticket
+    validate_number(changeset, :available_tickets,
+      greater_than: 0,
+      message: "must be greater than 0"
+    )
+  end
+
+  defp validate_creation_tickets(changeset), do: changeset
 
   defp validate_trip_dates(changeset) do
     case get_field(changeset, :trip_dates) do

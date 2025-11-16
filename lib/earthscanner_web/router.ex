@@ -46,7 +46,9 @@ defmodule EarthscannerWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/profile", ProfileController, :show
     get "/trips/search", TripController, :search
+    get "/trips/:id", TripController, :show
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
     get "/login", SessionController, :new

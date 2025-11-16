@@ -1,0 +1,75 @@
+<Layouts.app flash={@flash} current_user={@current_user}>
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-lg shadow p-6">
+      <h1 class="text-3xl font-bold text-gray-900 mb-6">My Profile</h1>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- User Information -->
+        <div class="space-y-4">
+          <h2 class="text-xl font-semibold text-gray-800">Account Information</h2>
+          
+          <div class="space-y-3">
+            <div>
+              <label class="text-sm font-medium text-gray-600">Username</label>
+              <p class="text-gray-900">{@current_user.username}</p>
+            </div>
+            
+            <div>
+              <label class="text-sm font-medium text-gray-600">Email</label>
+              <p class="text-gray-900">{@current_user.email}</p>
+            </div>
+            
+            <div>
+              <label class="text-sm font-medium text-gray-600">Role</label>
+              <p class="text-gray-900 capitalize">{@current_user.role}</p>
+            </div>
+            
+            <%= if @current_user.phone do %>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Phone</label>
+                <p class="text-gray-900">{@current_user.phone}</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        
+        <!-- Account Actions -->
+        <div class="space-y-4">
+          <h2 class="text-xl font-semibold text-gray-800">Quick Actions</h2>
+          
+          <div class="space-y-3">
+            <%= if @current_user.role == "admin" do %>
+              <.link navigate={~p"/admin/trips"} class="btn btn-primary w-full">
+                <span class="hero-cog-6-tooth w-5 h-5 mr-2"></span>
+                Admin Dashboard
+              </.link>
+              
+              <.link navigate={~p"/admin/trips/new"} class="btn btn-secondary w-full">
+                <span class="hero-plus w-5 h-5 mr-2"></span>
+                Create New Trip
+              </.link>
+            <% else %>
+              <.link navigate={~p"/"} class="btn btn-primary w-full">
+                <span class="hero-magnifying-glass w-5 h-5 mr-2"></span>
+                Search Trips
+              </.link>
+            <% end %>
+            
+            <.link href={~p"/logout"} method="delete" class="btn btn-outline w-full">
+              <span class="hero-arrow-right-on-rectangle w-5 h-5 mr-2"></span>
+              Logout
+            </.link>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Back Navigation -->
+      <div class="mt-8 pt-6 border-t">
+        <.link navigate={~p"/"} class="inline-flex items-center text-primary hover:text-primary-focus">
+          <span class="hero-arrow-left w-4 h-4 mr-1"></span>
+          Back to Home
+        </.link>
+      </div>
+    </div>
+  </div>
+</Layouts.app>
