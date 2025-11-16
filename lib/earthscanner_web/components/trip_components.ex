@@ -3,14 +3,19 @@ defmodule EarthscannerWeb.TripComponents do
 
   def trip_card(assigns) do
     ~H"""
-    <.link navigate={~p"/trips/#{@trip.id}"} class="block hover:bg-slate-700/50 transition-colors rounded-lg">
+    <.link
+      navigate={~p"/trips/#{@trip.id}"}
+      class="block hover:bg-slate-700/50 transition-colors rounded-lg"
+    >
       <div class="trip-card">
         <%= if @trip.picture do %>
           <img src={@trip.picture} class="w-full h-32 object-cover rounded-lg mb-3" />
         <% end %>
 
         <div class="flex items-center justify-between mb-2">
-          <h4 class="text-lg font-semibold text-white">{@trip.source_city} → {@trip.destination_city}</h4>
+          <h4 class="text-lg font-semibold text-white">
+            {@trip.source_city} → {@trip.destination_city}
+          </h4>
           <span class="text-sm font-medium text-green-400">${@trip.price}</span>
         </div>
 

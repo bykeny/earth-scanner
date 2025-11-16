@@ -2,24 +2,9 @@ defmodule Earthscanner.TripsSearchTest do
   use Earthscanner.DataCase, async: true
 
   alias Earthscanner.Trips
-  alias Earthscanner.Trips.Trip
-  alias Earthscanner.Repo
-
-  @base_attrs %{
-    # required fields for Trip schema
-    transportation_mean: "bus",
-    source_city: "a",
-    destination_city: "b",
-    departure_time: ~U[2099-01-01 10:00:00Z],
-    arrival_time: ~U[2099-01-01 12:00:00Z],
-    price_eur: 50,
-    duration_hours: 2,
-    co2_kg: 20,
-    available_seats: 10
-  }
 
   # helper to insert a trip with overrides
-  defp insert_trip(overrides \\ %{}) do
+  defp insert_trip(overrides) do
     admin =
       case Earthscanner.Repo.one(from u in Earthscanner.Accounts.User, where: u.role == "admin") do
         nil ->

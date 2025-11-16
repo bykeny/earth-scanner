@@ -19,26 +19,9 @@ defmodule EarthscannerWeb.Admin.TripControllerTest do
     "available_tickets" => "50"
   }
 
-  @invalid_attrs %{
-    "transportation_mean" => nil,
-    "source_city" => nil,
-    "destination_city" => nil,
-    "departure_time" => nil,
-    "arrival_time" => nil,
-    "price" => nil,
-    "co2_pollution" => nil,
-    "trip_dates" => "",
-    "available_tickets" => nil
-  }
-
   defp create_admin(_) do
     admin = admin_fixture()
     %{admin: admin}
-  end
-
-  defp create_regular_user(_) do
-    user = user_fixture()
-    %{user: user}
   end
 
   defp log_in_user(conn, user) do
@@ -80,7 +63,7 @@ defmodule EarthscannerWeb.Admin.TripControllerTest do
 
     test "parses trip_dates correctly", %{conn: conn, admin: admin} do
       conn = log_in_user(conn, admin)
-      conn = post(conn, ~p"/admin/trips/create", trip: @create_attrs)
+      _conn = post(conn, ~p"/admin/trips/create", trip: @create_attrs)
 
       trip = hd(Trips.list_trips())
       assert length(trip.trip_dates) == 3
@@ -146,7 +129,7 @@ defmodule EarthscannerWeb.Admin.TripControllerTest do
       conn = log_in_user(conn, admin)
 
       # Create a future trip
-      future_trip = trip_fixture()
+      _future_trip = trip_fixture()
 
       # Create a past trip
       past_departure = DateTime.utc_now() |> DateTime.add(-2, :day) |> DateTime.truncate(:second)
