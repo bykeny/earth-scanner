@@ -3,44 +3,44 @@ defmodule EarthscannerWeb.TripSearchController do
 
   alias Earthscanner.Trips
 
-  # GET /search?source=...&destination=...&price_min=...
+  # GET /search
   def index(conn, params) do
-    case {Map.get(params, "source"), Map.get(params, "destination")} do
-      {source, destination} when is_binary(source) and is_binary(destination) ->
-        filters = Map.drop(params, ["source", "destination"])
-        trips = Trips.search_trips(source, destination, filters)
+    source = Map.get(params, "source", "")
+    destination = Map.get(params, "destination", "")
 
-        render(conn, :index,
-          trips: trips,
-          count: length(trips),
-          source: source,
-          destination: destination,
-          filters: filters
-        )
+    # everything except source/destination is treated as "params" for filters+sort
+    filters_and_sort =
+      params
+      |> Map.drop(["source", "destination"])
 
-      _ ->
-        # First load or /search without query params → show empty form, no results
-        render(conn, :index,
-          trips: nil,
-          count: 0,
-          source: "",
-          destination: "",
-          filters: %{}
-        )
-    end
+    sort_by = Map.get(filters_and_sort, "sort_by", "departure_time")
+    sort_dir = Map.get(filters_and_sort, "sort_dir", "asc")
+
+    search_performed = source != "" and destination != ""
+
+    trips =
+      if search_performed do
+        Trips.search_trips(source, destination, filters_and_sort)
+      else
+        []
+      end
+
+    count = length(trips)
+
+    render(conn, :index,
+      source: source,
+      destination: destination,
+      filters: filters_and_sort,
+      sort_by: sort_by,
+      sort_dir: sort_dir,
+      trips: trips,
+      count: count,
+      search_performed: search_performed
+    )
   end
 
   # POST /search from the top search form
   def search(conn, %{"search" => %{"source_city" => source, "destination_city" => dest}}) do
-    trips = Trips.search_trips(source, dest, %{})
-    count = length(trips)
-
-    render(conn, :index,
-      trips: trips,
-      count: count,
-      source: source,
-      destination: dest,
-      filters: %{}
-    )
+    redirect(conn, to: ~p"/search?source=#{source}&destination=#{dest}")
   end
 end

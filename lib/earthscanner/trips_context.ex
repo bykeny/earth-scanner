@@ -191,21 +191,66 @@ defmodule Earthscanner.Trips do
     Trip.changeset(trip, attrs)
   end
 
-  def search_trips(source, destination, filters \\ %{}) do
+  def search_trips(source, destination, params \\ %{}) do
     now = DateTime.utc_now()
 
     base_query =
       from(t in Trip,
         where: ilike(t.source_city, ^"%#{source}%"),
         where: ilike(t.destination_city, ^"%#{destination}%"),
-        where: t.departure_time >= ^now,
-        order_by: [asc: t.departure_time]
+        where: t.departure_time >= ^now
       )
 
     base_query
-    # ← “plug it in” here
-    |> filter_trips(filters)
+    # already implemented
+    |> filter_trips(params)
+    # NEW
+    |> sort_trips(params)
     |> Repo.all()
+  end
+
+  @doc """
+  Sort trips based on params.
+
+  Supported params (string values, e.g. from query params):
+
+    * "sort_by"  - "price" | "co2" | "duration" | "departure_time"
+    * "sort_dir" - "asc" | "desc"
+
+  Defaults:
+    * sort_by  = "departure_time"
+    * sort_dir = "asc"
+  """
+  def sort_trips(query, params) when is_map(params) do
+    sort_by = Map.get(params, "sort_by", "departure_time")
+    sort_dir = Map.get(params, "sort_dir", "asc")
+
+    field =
+      case sort_by do
+        "price" -> :price
+        "co2" -> :co2_pollution
+        "duration" -> :duration_minutes
+        "departure_time" -> :departure_time
+        _ -> :departure_time
+      end
+
+    dir =
+      case sort_dir do
+        "desc" -> :desc
+        _ -> :asc
+      end
+
+    apply_sort(query, field, dir)
+  end
+
+  defp apply_sort(query, field, :asc) do
+    from t in query,
+      order_by: [asc: field(t, ^field)]
+  end
+
+  defp apply_sort(query, field, :desc) do
+    from t in query,
+      order_by: [desc: field(t, ^field)]
   end
 
   @doc """

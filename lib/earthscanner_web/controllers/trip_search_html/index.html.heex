@@ -184,6 +184,59 @@
   </div>
 
   <%= if @trips do %>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+      
+<!-- Results count -->
+      <p class="text-slate-300 text-sm">
+        {@count} trip{if @count == 1, do: "", else: "s"} found
+      </p>
+      
+<!-- Sort Form -->
+      <form method="get" action={~p"/search"} class="flex items-center gap-2 text-xs md:text-sm">
+        
+<!-- Preserve source / destination -->
+        <input type="hidden" name="source" value={@source} />
+        <input type="hidden" name="destination" value={@destination} />
+        
+<!-- Preserve filters -->
+        <%= for {key, val} <- @filters do %>
+          <input type="hidden" name={key} value={val} />
+        <% end %>
+        
+<!-- Sort by -->
+        <select
+          name="sort_by"
+          class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-slate-100"
+        >
+          <option value="departure_time" selected={@sort_by == "departure_time"}>
+            Departure Time
+          </option>
+          <option value="price" selected={@sort_by == "price"}>Price</option>
+          <option value="co2" selected={@sort_by == "co2"}>CO₂ Pollution</option>
+          <option value="duration" selected={@sort_by == "duration"}>Duration</option>
+        </select>
+        
+<!-- Direction -->
+        <select
+          name="sort_dir"
+          class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-slate-100"
+        >
+          <option value="asc" selected={@sort_dir == "asc"}>↑</option>
+          <option value="desc" selected={@sort_dir == "desc"}>↓</option>
+        </select>
+        
+<!-- Button -->
+        <button
+          type="submit"
+          class="px-3 py-1 rounded bg-violet-600 hover:bg-violet-700 text-white font-medium"
+        >
+          Sort
+        </button>
+      </form>
+    </div>
+  <% end %>
+
+  <%= if @trips do %>
     <h2 class="text-xl font-semibold mb-3">{@count} trips found</h2>
 
     <%= if @count == 0 do %>
