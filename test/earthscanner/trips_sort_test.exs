@@ -110,31 +110,31 @@ defmodule Earthscanner.TripsSortTest do
 
   # ——————— DEPARTURE TIME SORTING ——————————
 
-  #  test "sorts by departure time ascending (default)" do
-  #   t1 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(1000, :second)})
-  #  t2 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(2000, :second)})
-  # t3 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(500, :second)})
-  #
-  #   result =
-  #    Trips.search_trips("Hamburg", "Berlin", %{
-  #     "sort_by" => "departure_time",
-  #    "sort_dir" => "asc"
-  # })
+  test "sorts by departure time ascending (default)" do
+    t1 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(1000, :second)})
+    t2 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(2000, :second)})
+    t3 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(500, :second)})
 
-  #    assert Enum.map(result, & &1.id) == [t3.id, t1.id, t2.id]
-  #  end
+    result =
+      Trips.search_trips("Hamburg", "Berlin", %{
+        "sort_by" => "departure_time",
+        "sort_dir" => "asc"
+      })
 
-  # test "sorts by departure time descending" do
-  #   t1 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(1000, :second)})
-  #  t2 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(2000, :second)})
-  #  t3 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(500, :second)})
+    assert Enum.map(result, & &1.id) == [t3.id, t1.id, t2.id]
+  end
 
-  #   result =
-  #     Trips.search_trips("Hamburg", "Berlin", %{
-  #      "sort_by" => "departure_time",
-  #     "sort_dir" => "desc"
-  #   })
+  test "sorts by departure time descending" do
+    t1 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(1000, :second)})
+    t2 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(2000, :second)})
+    t3 = insert_trip(%{departure_time: DateTime.utc_now() |> DateTime.add(500, :second)})
 
-  # assert Enum.map(result, & &1.id) == [t2.id, t1.id, t3.id]
-  # end
+    result =
+      Trips.search_trips("Hamburg", "Berlin", %{
+        "sort_by" => "departure_time",
+        "sort_dir" => "desc"
+      })
+
+    assert Enum.map(result, & &1.id) == [t2.id, t1.id, t3.id]
+  end
 end
