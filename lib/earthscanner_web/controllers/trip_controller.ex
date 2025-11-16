@@ -27,11 +27,20 @@ defmodule EarthscannerWeb.TripController do
         # Check if user can purchase (logged in, regular user, tickets available)
         can_purchase? = current_user && current_user.role == "regular" && !sold_out?
 
+        # Get recommendations for regular users
+        recommendations =
+          if current_user && current_user.role == "regular" do
+            Trips.get_recommended_trips(trip.id)
+          else
+            []
+          end
+
         render(conn, :show,
           trip: trip,
           sold_out?: sold_out?,
           can_edit?: can_edit?,
-          can_purchase?: can_purchase?
+          can_purchase?: can_purchase?,
+          recommendations: recommendations
         )
     end
   end

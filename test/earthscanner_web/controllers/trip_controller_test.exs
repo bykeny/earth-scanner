@@ -120,8 +120,7 @@ defmodule EarthscannerWeb.TripControllerTest do
       conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{trip.id}")
 
       assert html_response(conn, 200)
-      assert conn.resp_body =~ "Recommended for You"
-      assert conn.resp_body =~ "Smart trip recommendations coming soon"
+      assert conn.resp_body =~ "Similar Trips You Might Like"
     end
 
     test "does not show recommendations section to admins", %{
@@ -243,6 +242,110 @@ defmodule EarthscannerWeb.TripControllerTest do
       assert html_response(conn, 200)
       refute conn.resp_body =~ "Edit"
       refute conn.resp_body =~ "Delete"
+    end
+  end
+
+  describe "show/2 recommendations (FR-20)" do
+    setup do
+      admin = user_fixture(%{role: "admin"})
+      regular_user = user_fixture(%{role: "regular"})
+
+      # Create base trip with future dates
+      future_base = DateTime.add(DateTime.utc_now(), 7, :day)
+      future_arrival_base = DateTime.add(future_base, 2, :hour)
+
+      base_trip = trip_fixture(%{
+        source_city: "Paris",
+        destination_city: "Berlin",
+        price: Decimal.new("100.0"),
+        transportation_mean: "train",
+        departure_time: future_base,
+        arrival_time: future_arrival_base,
+        admin_id: admin.id
+      })
+
+      # Create similar trip for recommendations with future dates
+      future_similar = DateTime.add(DateTime.utc_now(), 8, :day)
+      future_arrival_similar = DateTime.add(future_similar, 2, :hour)
+
+      similar_trip = trip_fixture(%{
+        source_city: "Paris",
+        destination_city: "Berlin",
+        price: Decimal.new("90.0"),
+        transportation_mean: "train",
+        departure_time: future_similar,
+        arrival_time: future_arrival_similar,
+        admin_id: admin.id
+      })
+
+      %{
+        admin: admin,
+        regular_user: regular_user,
+        base_trip: base_trip,
+        similar_trip: similar_trip
+      }
+    end
+
+    test "shows recommendations to regular users", %{conn: conn, regular_user: regular_user, base_trip: base_trip} do
+      conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{base_trip.id}")
+
+      assert html_response(conn, 200)
+      assert conn.resp_body =~ "Similar Trips You Might Like"
+    end
+
+    test "does not show recommendations to anonymous users", %{conn: conn, base_trip: base_trip} do
+      conn = get(conn, ~p"/trips/#{base_trip.id}")
+
+      assert html_response(conn, 200)
+      refute conn.resp_body =~ "Similar Trips You Might Like"
+    end
+
+    test "does not show recommendations to admin users", %{conn: conn, admin: admin, base_trip: base_trip} do
+      conn = conn |> log_in_user(admin) |> get(~p"/trips/#{base_trip.id}")
+
+      assert html_response(conn, 200)
+      refute conn.resp_body =~ "Similar Trips You Might Like"
+    end
+
+    test "displays similar trips in recommendations", %{conn: conn, regular_user: regular_user, base_trip: base_trip, similar_trip: similar_trip} do
+      conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{base_trip.id}")
+
+      assert html_response(conn, 200)
+      assert conn.resp_body =~ "Similar Trips You Might Like"
+      # Should contain similar trip details
+      assert conn.resp_body =~ similar_trip.source_city
+      assert conn.resp_body =~ similar_trip.destination_city
+    end
+
+    test "shows 'No similar trips found' when no recommendations exist", %{conn: conn, regular_user: regular_user} do
+      # Create isolated trip with no similar trips
+      admin = user_fixture(%{role: "admin"})
+      future_isolated = DateTime.add(DateTime.utc_now(), 10, :day)
+      future_arrival_isolated = DateTime.add(future_isolated, 12, :hour)
+
+      isolated_trip = trip_fixture(%{
+        source_city: "Tokyo",
+        destination_city: "Sydney",
+        price: Decimal.new("999.0"),
+        transportation_mean: "plane",
+        departure_time: future_isolated,
+        arrival_time: future_arrival_isolated,
+        admin_id: admin.id
+      })
+
+      conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{isolated_trip.id}")
+
+      assert html_response(conn, 200)
+      assert conn.resp_body =~ "Similar Trips You Might Like"
+      assert conn.resp_body =~ "No similar trips found"
+    end
+
+    test "recommendations are clickable and link to trip details", %{conn: conn, regular_user: regular_user, base_trip: base_trip, similar_trip: similar_trip} do
+      conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{base_trip.id}")
+
+      assert html_response(conn, 200)
+      # Should contain link to similar trip
+      assert conn.resp_body =~ "href=\"/trips/#{similar_trip.id}\""
     end
   end
 end
