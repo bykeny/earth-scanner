@@ -38,6 +38,14 @@
       >
         Filters
       </button>
+
+      <button
+        type="button"
+        id="show-highlights"
+        class="inline-flex items-center rounded-md border border-indigo-500 px-4 py-1.5 text-sm font-medium text-indigo-300 hover:bg-indigo-700 hover:text-white"
+      >
+        Top Picks
+      </button>
     </div>
   </.form>
 
@@ -236,6 +244,53 @@
     </div>
   <% end %>
 
+  <%= if @highlighted != [] do %>
+    <div
+      id="highlighted-section"
+      class="relative mb-6 p-4 rounded-lg border-2 border-violet-500 bg-slate-900/60"
+    >
+      <!-- Close button -->
+      <button
+        id="close-highlighted"
+        class="absolute top-2 right-2 text-slate-300 hover:text-white text-xl leading-none"
+        title="Hide highlighted trips"
+      >
+        ×
+      </button>
+
+      <h2 class="text-xl font-bold mb-3">Highlighted Trips</h2>
+
+      <div class="flex flex-col gap-4">
+        <%= for trip <- @highlighted do %>
+          <div class="relative rounded-md border border-slate-700 bg-slate-800 p-4">
+            
+<!-- Dynamic Badges Row -->
+            <div class="absolute top-2 right-2 flex flex-wrap gap-2">
+              <% cheapest = Enum.min_by(@trips, & &1.price) %>
+              <% fastest = Enum.min_by(@trips, & &1.duration_minutes) %>
+              <% greenest = Enum.min_by(@trips, & &1.co2_pollution) %>
+
+              <%= if trip.id == cheapest.id do %>
+                <span class="bg-green-600 text-white text-xs px-2 py-1 rounded">Cheapest</span>
+              <% end %>
+
+              <%= if trip.id == fastest.id do %>
+                <span class="bg-blue-600 text-white text-xs px-2 py-1 rounded">Fastest</span>
+              <% end %>
+
+              <%= if trip.id == greenest.id do %>
+                <span class="bg-emerald-600 text-white text-xs px-2 py-1 rounded">Greenest</span>
+              <% end %>
+            </div>
+            
+<!-- Trip content -->
+            <.trip_card trip={trip} />
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
   <%= if @trips do %>
     <h2 class="text-xl font-semibold mb-3">{@count} trips found</h2>
 
@@ -263,6 +318,42 @@
       btn.addEventListener("click", function () {
         panel.classList.toggle("hidden");
       });
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const section = document.getElementById("highlighted-section");
+    const closeBtn = document.getElementById("close-highlighted");
+    const showBtn = document.getElementById("show-highlights");
+
+    if (!section) return;
+
+    // Check saved preference
+    const hidden = localStorage.getItem("highlighted_hidden");
+
+    if (hidden === "true") {
+      section.style.display = "none";
+    } else {
+      section.style.display = "block";
+    }
+
+    // Hide highlighted trips
+    if (closeBtn) {
+      closeBtn.onclick = function () {
+        section.style.display = "none";
+        localStorage.setItem("highlighted_hidden", "true");
+      };
+    }
+
+    // Show highlighted trips
+    if (showBtn) {
+      showBtn.onclick = function () {
+        section.style.display = "block";
+        localStorage.setItem("highlighted_hidden", "false");
+        section.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
     }
   });
 </script>

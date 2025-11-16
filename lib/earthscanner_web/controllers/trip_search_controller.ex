@@ -8,7 +8,7 @@ defmodule EarthscannerWeb.TripSearchController do
     source = Map.get(params, "source", "")
     destination = Map.get(params, "destination", "")
 
-    # everything except source/destination is treated as "params" for filters+sort
+    # everything except source/destination is treated as filters + sort
     filters_and_sort =
       params
       |> Map.drop(["source", "destination"])
@@ -27,6 +27,13 @@ defmodule EarthscannerWeb.TripSearchController do
 
     count = length(trips)
 
+    highlighted =
+      if search_performed and count > 0 do
+        Trips.get_highlighted_trips(trips)
+      else
+        []
+      end
+
     render(conn, :index,
       source: source,
       destination: destination,
@@ -34,6 +41,7 @@ defmodule EarthscannerWeb.TripSearchController do
       sort_by: sort_by,
       sort_dir: sort_dir,
       trips: trips,
+      highlighted: highlighted,
       count: count,
       search_performed: search_performed
     )

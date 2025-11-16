@@ -468,4 +468,20 @@ defmodule Earthscanner.Trips do
         query
     end
   end
+
+  def get_highlighted_trips(trips) do
+    cheapest =
+      Enum.min_by(trips, & &1.price, fn -> nil end)
+
+    fastest =
+      Enum.min_by(trips, & &1.duration_minutes, fn -> nil end)
+
+    greenest =
+      Enum.min_by(trips, & &1.co2_pollution, fn -> nil end)
+
+    # Deduplicate while keeping order: cheapest → fastest → greenest
+    [cheapest, fastest, greenest]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq_by(& &1.id)
+  end
 end
