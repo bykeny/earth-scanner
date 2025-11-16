@@ -3,20 +3,44 @@ defmodule EarthscannerWeb.TripSearchController do
 
   alias Earthscanner.Trips
 
-  def index(conn, _params) do
-    # show empty form on GET
-    render(conn, :index, results: nil, count: nil)
+  # GET /search?source=...&destination=...&price_min=...
+  def index(conn, params) do
+    case {Map.get(params, "source"), Map.get(params, "destination")} do
+      {source, destination} when is_binary(source) and is_binary(destination) ->
+        filters = Map.drop(params, ["source", "destination"])
+        trips = Trips.search_trips(source, destination, filters)
+
+        render(conn, :index,
+          trips: trips,
+          count: length(trips),
+          source: source,
+          destination: destination,
+          filters: filters
+        )
+
+      _ ->
+        # First load or /search without query params → show empty form, no results
+        render(conn, :index,
+          trips: nil,
+          count: 0,
+          source: "",
+          destination: "",
+          filters: %{}
+        )
+    end
   end
 
+  # POST /search from the top search form
   def search(conn, %{"search" => %{"source_city" => source, "destination_city" => dest}}) do
-    results = Trips.search_trips(source, dest)
-    count = length(results)
+    trips = Trips.search_trips(source, dest, %{})
+    count = length(trips)
 
     render(conn, :index,
-      results: results,
+      trips: trips,
       count: count,
-      source_city: source,
-      destination_city: dest
+      source: source,
+      destination: dest,
+      filters: %{}
     )
   end
 end

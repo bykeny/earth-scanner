@@ -191,15 +191,20 @@ defmodule Earthscanner.Trips do
     Trip.changeset(trip, attrs)
   end
 
-  def search_trips(source, destination) do
+  def search_trips(source, destination, filters \\ %{}) do
     now = DateTime.utc_now()
 
-    from(t in Trip,
-      where: ilike(t.source_city, ^"%#{source}%"),
-      where: ilike(t.destination_city, ^"%#{destination}%"),
-      where: t.departure_time >= ^now,
-      order_by: [asc: t.departure_time]
-    )
+    base_query =
+      from(t in Trip,
+        where: ilike(t.source_city, ^"%#{source}%"),
+        where: ilike(t.destination_city, ^"%#{destination}%"),
+        where: t.departure_time >= ^now,
+        order_by: [asc: t.departure_time]
+      )
+
+    base_query
+    # ← “plug it in” here
+    |> filter_trips(filters)
     |> Repo.all()
   end
 
@@ -271,5 +276,151 @@ defmodule Earthscanner.Trips do
     trip_attrs
     |> build_similar_trips_query()
     |> Repo.all()
+  end
+
+  @doc """
+  Applies filter conditions on top of the given base query.
+
+  Expected params (strings, e.g. from query params):
+
+    * "price_min"
+    * "price_max"
+    * "duration_min" (hours)
+    * "duration_max" (hours)
+    * "co2_max"
+    * "depart_after"  (HH:MM)
+    * "depart_before" (HH:MM)
+    * "arrive_after"  (HH:MM)
+    * "arrive_before" (HH:MM)
+
+  Returns an `Ecto.Query`.
+  """
+  def filter_trips(base_query \\ Trip, params) when is_map(params) do
+    base_query
+    |> filter_price(params)
+    |> filter_duration(params)
+    |> filter_co2(params)
+    |> filter_departure_time(params)
+    |> filter_arrival_time(params)
+  end
+
+  # --- price range ---
+  defp filter_price(query, %{"price_min" => min} = params) when min not in [nil, ""] do
+    case Decimal.cast(min) do
+      {:ok, min_dec} -> from t in query, where: t.price >= ^min_dec
+      :error -> query
+    end
+    |> filter_price(Map.delete(params, "price_min"))
+  end
+
+  defp filter_price(query, %{"price_max" => max} = params) when max not in [nil, ""] do
+    case Decimal.cast(max) do
+      {:ok, max_dec} -> from t in query, where: t.price <= ^max_dec
+      :error -> query
+    end
+    |> filter_price(Map.delete(params, "price_max"))
+  end
+
+  defp filter_price(query, _params), do: query
+
+  # --- duration range (hours -> minutes) ---
+  defp filter_duration(query, %{"duration_min" => min} = params) when min not in [nil, ""] do
+    with {hours, ""} <- Integer.parse(min) do
+      minutes = hours * 60
+      query = from t in query, where: t.duration_minutes >= ^minutes
+      filter_duration(query, Map.delete(params, "duration_min"))
+    else
+      _ -> filter_duration(query, Map.delete(params, "duration_min"))
+    end
+  end
+
+  defp filter_duration(query, %{"duration_max" => max} = params) when max not in [nil, ""] do
+    with {hours, ""} <- Integer.parse(max) do
+      minutes = hours * 60
+      query = from t in query, where: t.duration_minutes <= ^minutes
+      filter_duration(query, Map.delete(params, "duration_max"))
+    else
+      _ -> filter_duration(query, Map.delete(params, "duration_max"))
+    end
+  end
+
+  defp filter_duration(query, _params), do: query
+
+  # --- CO₂ max ---
+  defp filter_co2(query, %{"co2_max" => max}) when max not in [nil, ""] do
+    case Decimal.cast(max) do
+      {:ok, max_dec} -> from t in query, where: t.co2_pollution <= ^max_dec
+      :error -> query
+    end
+  end
+
+  defp filter_co2(query, _params), do: query
+
+  # --- departure time range (by time of day) ---
+  # Here we only compare the TIME part of departure_time.
+  # This uses fragment("CAST(? AS time)") which works on Postgres.
+  defp filter_departure_time(query, params) do
+    query
+    |> maybe_depart_after(params["depart_after"])
+    |> maybe_depart_before(params["depart_before"])
+  end
+
+  defp maybe_depart_after(query, time_str) when time_str in [nil, ""], do: query
+
+  defp maybe_depart_after(query, time_str) do
+    case Time.from_iso8601(time_str <> ":00") do
+      {:ok, time} ->
+        from t in query,
+          where: fragment("CAST(? AS time)", t.departure_time) >= ^time
+
+      _ ->
+        query
+    end
+  end
+
+  defp maybe_depart_before(query, time_str) when time_str in [nil, ""], do: query
+
+  defp maybe_depart_before(query, time_str) do
+    case Time.from_iso8601(time_str <> ":00") do
+      {:ok, time} ->
+        from t in query,
+          where: fragment("CAST(? AS time)", t.departure_time) <= ^time
+
+      _ ->
+        query
+    end
+  end
+
+  # --- arrival time range (by time of day) ---
+  defp filter_arrival_time(query, params) do
+    query
+    |> maybe_arrive_after(params["arrive_after"])
+    |> maybe_arrive_before(params["arrive_before"])
+  end
+
+  defp maybe_arrive_after(query, time_str) when time_str in [nil, ""], do: query
+
+  defp maybe_arrive_after(query, time_str) do
+    case Time.from_iso8601(time_str <> ":00") do
+      {:ok, time} ->
+        from t in query,
+          where: fragment("CAST(? AS time)", t.arrival_time) >= ^time
+
+      _ ->
+        query
+    end
+  end
+
+  defp maybe_arrive_before(query, time_str) when time_str in [nil, ""], do: query
+
+  defp maybe_arrive_before(query, time_str) do
+    case Time.from_iso8601(time_str <> ":00") do
+      {:ok, time} ->
+        from t in query,
+          where: fragment("CAST(? AS time)", t.arrival_time) <= ^time
+
+      _ ->
+        query
+    end
   end
 end
