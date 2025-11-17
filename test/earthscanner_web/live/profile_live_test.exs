@@ -112,7 +112,7 @@ defmodule EarthscannerWeb.ProfileLiveTest do
         |> render_submit()
 
       # Should not redirect and show errors
-      assert html =~ "can't be blank"
+      assert html =~ "can&#39;t be blank"
       assert html =~ "must be a valid phone number"
     end
 
