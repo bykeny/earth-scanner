@@ -47,6 +47,8 @@ defmodule EarthscannerWeb.Router do
 
     get "/", PageController, :home
     get "/profile", ProfileController, :show
+    delete "/profile/searches/:id", ProfileController, :clear_search
+    delete "/profile/searches", ProfileController, :clear_all_searches
     get "/trips/search", TripController, :search
     get "/trips/:id", TripController, :show
     get "/register", RegistrationController, :new

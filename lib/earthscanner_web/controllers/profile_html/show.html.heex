@@ -56,7 +56,18 @@
           </div>
         </div>
       </div>
-      <!-- Back Navigation -->
+      
+<!-- Search History Section (only for regular users) -->
+      <%= if @current_user.role == "regular" do %>
+        <div class="mt-8 pt-8 border-t">
+          <.search_history
+            searches={@search_history}
+            class="bg-gray-50 p-6 rounded-lg"
+          />
+        </div>
+      <% end %>
+      
+<!-- Back Navigation -->
       <div class="mt-8 pt-6 border-t">
         <.link
           navigate={~p"/"}

@@ -2,6 +2,7 @@ defmodule EarthscannerWeb.TripSearchController do
   use EarthscannerWeb, :controller
 
   alias Earthscanner.Trips
+  alias Earthscanner.SearchHistory
 
   # GET /search
   def index(conn, params) do
@@ -27,6 +28,11 @@ defmodule EarthscannerWeb.TripSearchController do
 
     count = length(trips)
 
+    # Save search to history if user is logged in and search was performed
+    if search_performed && conn.assigns[:current_user] do
+      save_search_to_history(conn.assigns.current_user, source, destination, filters_and_sort)
+    end
+
     render(conn, :index,
       source: source,
       destination: destination,
@@ -42,5 +48,23 @@ defmodule EarthscannerWeb.TripSearchController do
   # POST /search from the top search form
   def search(conn, %{"search" => %{"source_city" => source, "destination_city" => dest}}) do
     redirect(conn, to: ~p"/search?source=#{source}&destination=#{dest}")
+  end
+
+  # Helper function to save search to history
+  defp save_search_to_history(user, source, destination, filters) do
+    search_attrs = %{
+      user_id: user.id,
+      source_city: source,
+      destination_city: destination,
+      filters: filters,
+      search_date: Map.get(filters, "date"),
+      transportation_mean: Map.get(filters, "transportation_mean")
+    }
+
+    case SearchHistory.save_search(search_attrs) do
+      {:ok, _search} -> :ok
+      # Log error in production
+      {:error, _changeset} -> :error
+    end
   end
 end
