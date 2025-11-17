@@ -46,7 +46,11 @@ defmodule EarthscannerWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/profile", ProfileController, :show
+    delete "/profile/searches/:id", ProfileController, :clear_search
+    delete "/profile/searches", ProfileController, :clear_all_searches
     get "/trips/search", TripController, :search
+    get "/trips/:id", TripController, :show
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
     get "/login", SessionController, :new
@@ -54,6 +58,12 @@ defmodule EarthscannerWeb.Router do
     delete "/logout", SessionController, :delete
     get "/search", TripSearchController, :index
     post "/search", TripSearchController, :search
+  end
+
+  scope "/", EarthscannerWeb do
+    pipe_through [:browser, :require_authentication]
+
+    live "/profile/edit", ProfileLive, :edit
   end
 
   scope "/bookings", EarthscannerWeb do

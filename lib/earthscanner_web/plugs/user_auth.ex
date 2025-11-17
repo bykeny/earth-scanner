@@ -18,12 +18,11 @@ defmodule EarthscannerWeb.Plugs.UserAuth do
   end
 
   defp check_and_update_activity(conn, nil, last_activity) do
+    # If there's no current user but there's a last_activity from a previous session,
+    # clear the session but don't redirect - let them access public pages
     if last_activity do
       conn
       |> clear_session()
-      |> put_flash(:error, "Your session has expired due to inactivity. Please log in again.")
-      |> redirect(to: "/login")
-      |> halt()
     else
       conn
     end

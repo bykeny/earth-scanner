@@ -105,7 +105,7 @@ defmodule Earthscanner.Trips do
   def get_trip!(id), do: Repo.get!(Trip, id)
 
   @doc """
-  Gets a single trip.
+  Gets a single trip with preloaded associations.
 
   Returns nil if the Trip does not exist.
 
@@ -118,7 +118,18 @@ defmodule Earthscanner.Trips do
       nil
 
   """
-  def get_trip(id), do: Repo.get(Trip, id)
+  def get_trip(id) when is_integer(id) or is_binary(id) do
+    try do
+      Trip
+      |> where([t], t.id == ^id)
+      |> preload(:admin)
+      |> Repo.one()
+    rescue
+      Ecto.Query.CastError -> nil
+    end
+  end
+
+  def get_trip(_), do: nil
 
   @doc """
   Creates a trip.
@@ -152,7 +163,7 @@ defmodule Earthscanner.Trips do
   """
   def update_trip(%Trip{} = trip, attrs) do
     trip
-    |> Trip.changeset(attrs)
+    |> Trip.update_changeset(attrs)
     |> Repo.update()
   end
 
@@ -483,5 +494,101 @@ defmodule Earthscanner.Trips do
     [cheapest, fastest, greenest]
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq_by(& &1.id)
+  end
+
+  @doc """
+  Returns up to 5 similar trips based on similarity algorithm.
+
+  Similarity considers:
+  - Source and destination cities
+  - Price range (±20%)
+  - Transportation means (optional preference)
+
+  Excludes the current trip and past trips.
+  Returns trips sorted by similarity score (most similar first).
+
+  ## Examples
+
+      iex> get_recommended_trips(trip_id, limit \\ 5)
+      [%Trip{}, ...]
+
+  """
+  def get_recommended_trips(trip_id, limit \\ 5) do
+    current_trip = get_trip(trip_id)
+
+    if current_trip do
+      calculate_recommendations(current_trip, limit)
+    else
+      []
+    end
+  end
+
+  defp calculate_recommendations(%Trip{} = current_trip, limit) do
+    now = DateTime.utc_now()
+    # ±20%
+    price_range = Decimal.mult(current_trip.price, Decimal.new("0.2"))
+    min_price = Decimal.sub(current_trip.price, price_range)
+    max_price = Decimal.add(current_trip.price, price_range)
+
+    # Get candidate trips (future trips, excluding current)
+    candidate_trips =
+      Trip
+      |> where([t], t.id != ^current_trip.id)
+      |> where([t], t.departure_time > ^now)
+      |> where([t], t.price >= ^min_price and t.price <= ^max_price)
+      |> preload(:admin)
+      |> Repo.all()
+
+    # Calculate similarity scores and sort
+    candidate_trips
+    |> Enum.map(&{&1, calculate_similarity_score(&1, current_trip)})
+    |> Enum.filter(fn {_trip, score} -> score > 0 end)
+    |> Enum.sort_by(fn {_trip, score} -> score end, :desc)
+    |> Enum.take(limit)
+    |> Enum.map(fn {trip, _score} -> trip end)
+  end
+
+  defp calculate_similarity_score(%Trip{} = candidate, %Trip{} = current) do
+    source_score = city_similarity_score(candidate.source_city, current.source_city)
+    dest_score = city_similarity_score(candidate.destination_city, current.destination_city)
+
+    transport_score =
+      transportation_similarity_score(candidate.transportation_mean, current.transportation_mean)
+
+    # Weighted scoring: cities more important than transport
+    source_score * 0.4 + dest_score * 0.4 + transport_score * 0.2
+  end
+
+  defp city_similarity_score(city1, city2) do
+    cond do
+      # Exact match
+      String.downcase(city1) == String.downcase(city2) -> 1.0
+      # Nearby cities
+      city_nearby?(city1, city2) -> 0.7
+      # Different cities
+      true -> 0.0
+    end
+  end
+
+  defp transportation_similarity_score(transport1, transport2) do
+    if String.downcase(transport1) == String.downcase(transport2) do
+      # Same transportation
+      1.0
+    else
+      # Different transportation (still some similarity)
+      0.3
+    end
+  end
+
+  # Basic nearby city logic - can be enhanced with real geographic data
+  defp city_nearby?(city1, city2) do
+    # Simple heuristic: cities with similar names might be nearby
+    # In production, this would use geographic coordinates
+    city1_down = String.downcase(city1)
+    city2_down = String.downcase(city2)
+
+    String.contains?(city1_down, city2_down) or
+      String.contains?(city2_down, city1_down) or
+      String.jaro_distance(city1_down, city2_down) > 0.8
   end
 end
