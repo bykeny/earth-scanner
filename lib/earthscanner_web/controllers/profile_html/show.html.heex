@@ -14,14 +14,23 @@
               <p class="text-gray-900">{@current_user.username}</p>
             </div>
 
+            <%= if @current_user.name do %>
+              <div>
+                <label class="text-sm font-medium text-gray-600">First Name</label>
+                <p class="text-gray-900">{@current_user.name}</p>
+              </div>
+            <% end %>
+
+            <%= if @current_user.last_name do %>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Last Name</label>
+                <p class="text-gray-900">{@current_user.last_name}</p>
+              </div>
+            <% end %>
+
             <div>
               <label class="text-sm font-medium text-gray-600">Email</label>
               <p class="text-gray-900">{@current_user.email}</p>
-            </div>
-
-            <div>
-              <label class="text-sm font-medium text-gray-600">Role</label>
-              <p class="text-gray-900 capitalize">{@current_user.role}</p>
             </div>
 
             <%= if @current_user.phone do %>
@@ -30,6 +39,32 @@
                 <p class="text-gray-900">{@current_user.phone}</p>
               </div>
             <% end %>
+
+            <%= if @current_user.birthdate do %>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Birth Date</label>
+                <p class="text-gray-900">{@current_user.birthdate}</p>
+              </div>
+            <% end %>
+
+            <%= if @current_user.nationality do %>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Nationality</label>
+                <p class="text-gray-900">{@current_user.nationality}</p>
+              </div>
+            <% end %>
+
+            <%= if @current_user.address do %>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Address</label>
+                <p class="text-gray-900">{@current_user.address}</p>
+              </div>
+            <% end %>
+
+            <div>
+              <label class="text-sm font-medium text-gray-600">Role</label>
+              <p class="text-gray-900 capitalize">{@current_user.role}</p>
+            </div>
           </div>
         </div>
         <!-- Account Actions -->
@@ -37,15 +72,19 @@
           <h2 class="text-xl font-semibold text-gray-800">Quick Actions</h2>
 
           <div class="space-y-3">
+            <.link navigate={~p"/profile/edit"} class="btn btn-primary w-full">
+              <span class="hero-pencil-square w-5 h-5 mr-2"></span> Edit Profile
+            </.link>
+
             <%= if @current_user.role == "admin" do %>
-              <.link navigate={~p"/admin/trips"} class="btn btn-primary w-full">
+              <.link navigate={~p"/admin/trips"} class="btn btn-secondary w-full">
                 <span class="hero-cog-6-tooth w-5 h-5 mr-2"></span> Admin Dashboard
               </.link>
-              <.link navigate={~p"/admin/trips/new"} class="btn btn-secondary w-full">
+              <.link navigate={~p"/admin/trips/new"} class="btn btn-outline w-full">
                 <span class="hero-plus w-5 h-5 mr-2"></span> Create New Trip
               </.link>
             <% else %>
-              <.link navigate={~p"/"} class="btn btn-primary w-full">
+              <.link navigate={~p"/"} class="btn btn-secondary w-full">
                 <span class="hero-magnifying-glass w-5 h-5 mr-2"></span> Search Trips
               </.link>
             <% end %>

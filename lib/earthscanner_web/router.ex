@@ -60,6 +60,12 @@ defmodule EarthscannerWeb.Router do
     post "/search", TripSearchController, :search
   end
 
+  scope "/", EarthscannerWeb do
+    pipe_through [:browser, :require_authentication]
+
+    live "/profile/edit", ProfileLive, :edit
+  end
+
   scope "/bookings", EarthscannerWeb do
     pipe_through [:browser, :require_authentication, :require_regular_user]
 

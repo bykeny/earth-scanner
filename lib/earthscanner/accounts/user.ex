@@ -56,6 +56,27 @@ defmodule Earthscanner.Accounts.User do
     |> put_password_hash()
   end
 
+  @doc """
+  Changeset for updating user profile. Excludes username (immutable) and password changes.
+  """
+  def update_changeset(user, attrs) do
+    user
+    |> cast(attrs, [
+      :name,
+      :last_name,
+      :email,
+      :birthdate,
+      :nationality,
+      :address,
+      :phone
+    ])
+    |> validate_required([:email, :phone])
+    |> validate_format(:email, @email_regex, message: "must be a valid email")
+    |> validate_format(:phone, @phone_regex, message: "must be a valid phone number")
+    |> unique_constraint(:email, message: "email has already been registered")
+    |> validate_birthdate()
+  end
+
   defp put_password_hash(%Ecto.Changeset{valid?: true, changes: %{password: pw}} = cs) do
     change(cs, password_hash: Pbkdf2.hash_pwd_salt(pw))
   end

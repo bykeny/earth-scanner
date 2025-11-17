@@ -640,4 +640,159 @@ defmodule Earthscanner.AccountsTest do
       refute Accounts.owns_trip?(admin, 999_999)
     end
   end
+
+  # TDD Tests for Profile Editing Feature (FR-04)
+  describe "user profile editing feature (FR-04)" do
+    setup do
+      {:ok, user} =
+        Accounts.create_user(%{
+          username: "edituser",
+          password: "EditPass123",
+          email: "edit@example.com",
+          phone: "+1234567890",
+          name: "John",
+          last_name: "Doe",
+          birthdate: ~D[1990-05-15],
+          nationality: "American",
+          address: "123 Main St, City",
+          role: "regular"
+        })
+
+      %{user: user}
+    end
+
+    test "update_user/2 updates user profile successfully", %{user: user} do
+      updated_attrs = %{
+        name: "Jane",
+        last_name: "Smith",
+        email: "jane.smith@example.com",
+        phone: "+9876543210",
+        birthdate: ~D[1985-12-20],
+        nationality: "British",
+        address: "456 Oak Ave, Town"
+      }
+
+      assert {:ok, %User{} = updated_user} = Accounts.update_user(user, updated_attrs)
+      assert updated_user.id == user.id
+      assert updated_user.name == "Jane"
+      assert updated_user.last_name == "Smith"
+      assert updated_user.email == "jane.smith@example.com"
+      assert updated_user.phone == "+9876543210"
+      assert updated_user.birthdate == ~D[1985-12-20]
+      assert updated_user.nationality == "British"
+      assert updated_user.address == "456 Oak Ave, Town"
+
+      # Username should remain unchanged (immutable)
+      assert updated_user.username == user.username
+      # Password hash should remain unchanged
+      assert updated_user.password_hash == user.password_hash
+    end
+
+    test "update_user/2 fails with invalid email format", %{user: user} do
+      invalid_attrs = %{email: "invalid-email"}
+
+      assert {:error, %Ecto.Changeset{} = changeset} = Accounts.update_user(user, invalid_attrs)
+      assert %{email: ["must be a valid email"]} = errors_on(changeset)
+    end
+
+    test "update_user/2 fails with invalid phone format", %{user: user} do
+      invalid_attrs = %{phone: "invalid"}
+
+      assert {:error, %Ecto.Changeset{} = changeset} = Accounts.update_user(user, invalid_attrs)
+      assert %{phone: ["must be a valid phone number"]} = errors_on(changeset)
+    end
+
+    test "update_user/2 fails with duplicate email", %{user: user} do
+      # Create another user with different email
+      {:ok, _other_user} =
+        Accounts.create_user(%{
+          username: "otheruser",
+          password: "OtherPass123",
+          email: "other@example.com",
+          phone: "+1111111111"
+        })
+
+      # Try to update first user's email to second user's email
+      invalid_attrs = %{email: "other@example.com"}
+
+      assert {:error, %Ecto.Changeset{} = changeset} = Accounts.update_user(user, invalid_attrs)
+      assert %{email: ["email has already been registered"]} = errors_on(changeset)
+    end
+
+    test "update_user/2 fails with future birthdate", %{user: user} do
+      future_date = Date.add(Date.utc_today(), 30)
+      invalid_attrs = %{birthdate: future_date}
+
+      assert {:error, %Ecto.Changeset{} = changeset} = Accounts.update_user(user, invalid_attrs)
+      assert %{birthdate: ["cannot be a future date"]} = errors_on(changeset)
+    end
+
+    test "update_user/2 allows missing optional fields", %{user: user} do
+      minimal_attrs = %{
+        email: "minimal@example.com",
+        phone: "+5555555555"
+      }
+
+      assert {:ok, %User{} = updated_user} = Accounts.update_user(user, minimal_attrs)
+      assert updated_user.email == "minimal@example.com"
+      assert updated_user.phone == "+5555555555"
+      # Other fields should remain unchanged
+      assert updated_user.name == user.name
+      assert updated_user.last_name == user.last_name
+    end
+
+    test "update_user/2 cannot change username (immutable)", %{user: user} do
+      # Username should not be in the update changeset cast fields
+      attrs_with_username = %{
+        username: "newusername",
+        email: "test@example.com"
+      }
+
+      assert {:ok, %User{} = updated_user} = Accounts.update_user(user, attrs_with_username)
+      # Username should remain unchanged
+      assert updated_user.username == user.username
+      assert updated_user.username == "edituser"
+    end
+
+    test "update_user/2 cannot change password through profile update", %{user: user} do
+      # Password should not be in the update changeset cast fields
+      attrs_with_password = %{
+        password: "newpassword123",
+        email: "test@example.com"
+      }
+
+      assert {:ok, %User{} = updated_user} = Accounts.update_user(user, attrs_with_password)
+      # Password hash should remain unchanged
+      assert updated_user.password_hash == user.password_hash
+    end
+
+    test "User.update_changeset/2 validates required fields", %{user: user} do
+      # Email and phone are required for updates
+      invalid_attrs = %{email: "", phone: ""}
+
+      changeset = User.update_changeset(user, invalid_attrs)
+      assert %{email: ["can't be blank"], phone: ["can't be blank"]} = errors_on(changeset)
+    end
+
+    test "User.update_changeset/2 does not include username or password in cast fields", %{
+      user: user
+    } do
+      attrs = %{
+        username: "shouldnotchange",
+        password: "shouldnotchange",
+        name: "John Updated"
+      }
+
+      changeset = User.update_changeset(user, attrs)
+
+      # Username and password should not be in changes
+      refute Map.has_key?(changeset.changes, :username)
+      refute Map.has_key?(changeset.changes, :password)
+      refute Map.has_key?(changeset.changes, :password_hash)
+
+      # Name should be in changes
+      assert Map.has_key?(changeset.changes, :name)
+      assert changeset.changes.name == "John Updated"
+    end
+  end
 end

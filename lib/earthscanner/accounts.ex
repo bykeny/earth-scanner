@@ -14,6 +14,12 @@ defmodule Earthscanner.Accounts do
   def get_user_by_username(username), do: Repo.get_by(User, username: username)
   def change_user(%User{} = user, attrs \\ %{}), do: User.changeset(user, attrs)
 
+  def update_user(%User{} = user, attrs) do
+    user
+    |> User.update_changeset(attrs)
+    |> Repo.update()
+  end
+
   def authenticate_user(username, password) when is_binary(username) and is_binary(password) do
     user = get_user_by_username(username)
 
