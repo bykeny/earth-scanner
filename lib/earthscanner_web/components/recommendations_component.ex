@@ -16,12 +16,12 @@ defmodule EarthscannerWeb.Components.RecommendationsComponent do
         <.icon name="hero-lightbulb" class="w-5 h-5 inline mr-2 text-yellow-500" />
         Similar Trips You Might Like
       </h3>
-      
+
       <%= if Enum.empty?(@trips) do %>
         <div class="text-center py-8 text-gray-500">
           <.icon name="hero-magnifying-glass" class="w-12 h-12 mx-auto mb-4 text-gray-300" />
           <p>No similar trips found at the moment.</p>
-          
+
           <p class="text-sm mt-1">Check back later for new recommendations!</p>
         </div>
       <% else %>
@@ -62,7 +62,8 @@ defmodule EarthscannerWeb.Components.RecommendationsComponent do
                   <.icon name="hero-calendar-days" class="w-4 h-4 mr-1" />
                   <time datetime={trip.departure_time}>
                     {Calendar.strftime(trip.departure_time, "%b %d, %Y")}
-                  </time> <span class="mx-2">•</span> <.icon name="hero-clock" class="w-4 h-4 mr-1" />
+                  </time>
+                  <span class="mx-2">•</span> <.icon name="hero-clock" class="w-4 h-4 mr-1" />
                   <span>{format_duration(trip.duration_minutes)}</span>
                 </div>
                 <!-- Price and CO2 -->
@@ -72,7 +73,7 @@ defmodule EarthscannerWeb.Components.RecommendationsComponent do
                       €{Decimal.to_string(trip.price, :normal)}
                     </span>
                   </div>
-                  
+
                   <div class="flex items-center text-xs text-gray-500">
                     <.pollution_indicator
                       level={pollution_level(trip.co2_pollution)}

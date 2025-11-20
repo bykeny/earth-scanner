@@ -2,65 +2,65 @@
   <div class="max-w-4xl mx-auto px-4 py-8">
     <div class="bg-white rounded-lg shadow p-6">
       <h1 class="text-3xl font-bold text-gray-900 mb-6">My Profile</h1>
-      
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- User Information -->
         <div class="space-y-4">
           <h2 class="text-xl font-semibold text-gray-800">Account Information</h2>
-          
+
           <div class="space-y-3">
             <div>
               <label class="text-sm font-medium text-gray-600">Username</label>
               <p class="text-gray-900">{@current_user.username}</p>
             </div>
-            
+
             <%= if @current_user.name do %>
               <div>
                 <label class="text-sm font-medium text-gray-600">First Name</label>
                 <p class="text-gray-900">{@current_user.name}</p>
               </div>
             <% end %>
-            
+
             <%= if @current_user.last_name do %>
               <div>
                 <label class="text-sm font-medium text-gray-600">Last Name</label>
                 <p class="text-gray-900">{@current_user.last_name}</p>
               </div>
             <% end %>
-            
+
             <div>
               <label class="text-sm font-medium text-gray-600">Email</label>
               <p class="text-gray-900">{@current_user.email}</p>
             </div>
-            
+
             <%= if @current_user.phone do %>
               <div>
                 <label class="text-sm font-medium text-gray-600">Phone</label>
                 <p class="text-gray-900">{@current_user.phone}</p>
               </div>
             <% end %>
-            
+
             <%= if @current_user.birthdate do %>
               <div>
                 <label class="text-sm font-medium text-gray-600">Birth Date</label>
                 <p class="text-gray-900">{@current_user.birthdate}</p>
               </div>
             <% end %>
-            
+
             <%= if @current_user.nationality do %>
               <div>
                 <label class="text-sm font-medium text-gray-600">Nationality</label>
                 <p class="text-gray-900">{@current_user.nationality}</p>
               </div>
             <% end %>
-            
+
             <%= if @current_user.address do %>
               <div>
                 <label class="text-sm font-medium text-gray-600">Address</label>
                 <p class="text-gray-900">{@current_user.address}</p>
               </div>
             <% end %>
-            
+
             <div>
               <label class="text-sm font-medium text-gray-600">Role</label>
               <p class="text-gray-900 capitalize">{@current_user.role}</p>
@@ -70,7 +70,7 @@
         <!-- Account Actions -->
         <div class="space-y-4">
           <h2 class="text-xl font-semibold text-gray-800">Quick Actions</h2>
-          
+
           <div class="space-y-3">
             <.link navigate={~p"/profile/edit"} class="btn btn-primary w-full">
               <span class="hero-pencil-square w-5 h-5 mr-2"></span> Edit Profile
@@ -87,7 +87,7 @@
                 <span class="hero-magnifying-glass w-5 h-5 mr-2"></span> Search Trips
               </.link>
             <% end %>
-            
+
             <.link href={~p"/logout"} method="delete" class="btn btn-outline w-full">
               <span class="hero-arrow-right-on-rectangle w-5 h-5 mr-2"></span> Logout
             </.link>
@@ -101,7 +101,7 @@
           <!-- Future Trips -->
           <div class="mb-8">
             <h3 class="text-lg font-medium text-gray-800 mb-4">Upcoming Trips</h3>
-            
+
             <%= if @future_trips != [] do %>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <%= for booking <- @future_trips do %>
@@ -110,33 +110,33 @@
                       <h4 class="font-semibold text-gray-900">
                         {booking.trip.source_city} → {booking.trip.destination_city}
                       </h4>
-                      
+
                       <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
                         {String.capitalize(booking.trip.transportation_mean)}
                       </span>
                     </div>
-                    
+
                     <div class="space-y-2 text-sm text-gray-600">
                       <div class="flex justify-between">
                         <span>Departure:</span>
                         <span>{format_datetime(booking.trip.departure_time)}</span>
                       </div>
-                      
+
                       <div class="flex justify-between">
                         <span>Arrival:</span>
                         <span>{format_datetime(booking.trip.arrival_time)}</span>
                       </div>
-                      
+
                       <div class="flex justify-between">
                         <span>Purchased:</span>
                         <span>{format_datetime(booking.purchased_at)}</span>
                       </div>
-                      
+
                       <div class="flex justify-between font-semibold">
                         <span>Price:</span> <span>${booking.trip.price}</span>
                       </div>
                     </div>
-                    
+
                     <div class="mt-3 pt-3 border-t">
                       <.link
                         navigate={~p"/trips/#{booking.trip.id}"}
@@ -152,11 +152,11 @@
               <div class="bg-gray-50 rounded-lg p-6 text-center">
                 <span class="hero-calendar-days w-12 h-12 mx-auto text-gray-300"></span>
                 <h3 class="mt-2 text-sm font-medium text-gray-900">No upcoming trips</h3>
-                
+
                 <p class="mt-1 text-sm text-gray-600">
                   When you purchase tickets, they'll appear here.
                 </p>
-                
+
                 <div class="mt-4">
                   <.link navigate={~p"/"} class="btn btn-primary">Search Trips</.link>
                 </div>
@@ -166,7 +166,7 @@
           <!-- Past Trips -->
           <div class="mb-8">
             <h3 class="text-lg font-medium text-gray-800 mb-4">Past Trips</h3>
-            
+
             <%= if @past_trips != [] do %>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <%= for booking <- @past_trips do %>
@@ -175,23 +175,23 @@
                       <h4 class="font-semibold text-gray-700">
                         {booking.trip.source_city} → {booking.trip.destination_city}
                       </h4>
-                      
+
                       <span class="bg-gray-200 text-gray-600 px-2 py-1 rounded text-xs">
                         {String.capitalize(booking.trip.transportation_mean)}
                       </span>
                     </div>
-                    
+
                     <div class="space-y-2 text-sm text-gray-600">
                       <div class="flex justify-between">
                         <span>Departed:</span>
                         <span>{format_datetime(booking.trip.departure_time)}</span>
                       </div>
-                      
+
                       <div class="flex justify-between">
                         <span>Arrived:</span>
                         <span>{format_datetime(booking.trip.arrival_time)}</span>
                       </div>
-                      
+
                       <div class="flex justify-between font-semibold">
                         <span>Price Paid:</span> <span>${booking.trip.price}</span>
                       </div>
@@ -203,7 +203,7 @@
               <div class="bg-gray-50 rounded-lg p-6 text-center">
                 <span class="hero-clock w-12 h-12 mx-auto text-gray-300"></span>
                 <h3 class="mt-2 text-sm font-medium text-gray-900">No past trips</h3>
-                
+
                 <p class="mt-1 text-sm text-gray-600">Your completed trips will appear here.</p>
               </div>
             <% end %>

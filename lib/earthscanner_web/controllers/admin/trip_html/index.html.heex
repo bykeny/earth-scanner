@@ -1,7 +1,7 @@
 <div class="max-w-6xl mx-auto px-4 py-8">
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-3xl font-bold text-gray-900">Trip Management</h1>
-    
+
     <.link navigate={~p"/admin/trips/new"} class="btn btn-primary">
       <span class="hero-plus w-5 h-5 mr-2"></span> Create New Trip
     </.link>
@@ -13,38 +13,38 @@
         <div class="flex-shrink-0">
           <span class="hero-document-text w-8 h-8 text-blue-500"></span>
         </div>
-        
+
         <div class="ml-3">
           <p class="text-sm font-medium text-gray-600">Total Trips</p>
-          
+
           <p class="text-2xl font-semibold text-gray-900">{length(@trips)}</p>
         </div>
       </div>
     </div>
-    
+
     <div class="bg-white rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <span class="hero-check-circle w-8 h-8 text-green-500"></span>
         </div>
-        
+
         <div class="ml-3">
           <p class="text-sm font-medium text-gray-600">Available</p>
-          
+
           <p class="text-2xl font-semibold text-gray-900">
             {Enum.count(@trips, &(&1.available_tickets > 0))}
           </p>
         </div>
       </div>
     </div>
-    
+
     <div class="bg-white rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0"><span class="hero-x-circle w-8 h-8 text-red-500"></span></div>
-        
+
         <div class="ml-3">
           <p class="text-sm font-medium text-gray-600">Sold Out</p>
-          
+
           <p class="text-2xl font-semibold text-gray-900">
             {Enum.count(@trips, &(&1.available_tickets == 0))}
           </p>
@@ -57,14 +57,14 @@
     <div class="px-6 py-4 border-b border-gray-200">
       <h2 class="text-lg font-medium text-gray-900">All Trips</h2>
     </div>
-    
+
     <%= if @trips == [] do %>
       <div class="px-6 py-12 text-center">
         <span class="hero-document w-12 h-12 mx-auto text-gray-300"></span>
         <h3 class="mt-2 text-sm font-medium text-gray-900">No trips</h3>
-        
+
         <p class="mt-1 text-sm text-gray-500">Get started by creating a new trip.</p>
-        
+
         <div class="mt-6">
           <.link navigate={~p"/admin/trips/new"} class="btn btn-primary">
             <span class="hero-plus w-5 h-5 mr-2"></span> Create Trip
@@ -79,29 +79,29 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Route
               </th>
-              
+
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Transport
               </th>
-              
+
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Departure
               </th>
-              
+
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Price
               </th>
-              
+
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Tickets
               </th>
-              
+
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          
+
           <tbody class="bg-white divide-y divide-gray-200">
             <%= for trip <- @trips do %>
               <tr class="hover:bg-gray-50">
@@ -116,24 +116,24 @@
                     <span class="hero-leaf w-4 h-4 mr-1 text-green-500"></span> {trip.co2_pollution} kg CO₂
                   </div>
                 </td>
-                
+
                 <td class="px-6 py-4 whitespace-nowrap">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize">
                     {trip.transportation_mean}
                   </span>
                 </td>
-                
+
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {Calendar.strftime(trip.departure_time, "%b %d, %Y")}
                   <div class="text-sm text-gray-500">
                     {Calendar.strftime(trip.departure_time, "%I:%M %p UTC")}
                   </div>
                 </td>
-                
+
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                   ${trip.price}
                 </td>
-                
+
                 <td class="px-6 py-4 whitespace-nowrap">
                   <%= if trip.available_tickets > 0 do %>
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -145,7 +145,7 @@
                     </span>
                   <% end %>
                 </td>
-                
+
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                   <.link
                     navigate={~p"/trips/#{trip.id}"}
