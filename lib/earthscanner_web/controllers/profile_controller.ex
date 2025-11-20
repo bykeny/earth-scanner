@@ -2,14 +2,32 @@ defmodule EarthscannerWeb.ProfileController do
   use EarthscannerWeb, :controller
 
   alias Earthscanner.SearchHistory
+  alias Earthscanner.Bookings
 
   def show(conn, _params) do
     # Require authentication for profile access
     if conn.assigns[:current_user] do
-      # Get user's search history
-      search_history = SearchHistory.get_user_history(conn.assigns.current_user.id)
+      user = conn.assigns.current_user
 
-      render(conn, :show, search_history: search_history)
+      # Get user's search history
+      search_history = SearchHistory.get_user_history(user.id)
+
+      # Get purchased trips (only for regular users)
+      {future_trips, past_trips} =
+        if user.role == "regular" do
+          {
+            Bookings.list_future_purchased_trips(user.id),
+            Bookings.list_past_purchased_trips(user.id)
+          }
+        else
+          {[], []}
+        end
+
+      render(conn, :show,
+        search_history: search_history,
+        future_trips: future_trips,
+        past_trips: past_trips
+      )
     else
       conn
       |> put_flash(:error, "You must be logged in to view your profile.")

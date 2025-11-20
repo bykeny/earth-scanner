@@ -1,14 +1,14 @@
 <div class="mx-auto max-w-4xl" style="padding: 2rem;">
   <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Edit Trip</h1>
-
+  
   <p style="color: #6b7280; margin-bottom: 2rem;">Update the trip details below</p>
-
+  
   <%= if @changeset.action do %>
     <div style="background: #fee; border: 1px solid #fcc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; color: #c00;">
       Oops, something went wrong! Please check the errors below.
     </div>
   <% end %>
-
+  
   <form action={~p"/admin/trips/#{@trip.id}"} method="post" enctype="multipart/form-data">
     <input type="hidden" name="_method" value="patch" />
     <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
@@ -26,9 +26,9 @@
           </p>
         </div>
       <% end %>
-      <input type="file" name="trip[picture]" accept="image/*" />
+       <input type="file" name="trip[picture]" accept="image/*" />
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Transportation Mean *
@@ -39,11 +39,11 @@
         style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
       >
         <option value="">Select transportation</option>
-
+        
         <option value="plane" selected={@trip.transportation_mean == "plane"}>Plane</option>
-
+        
         <option value="bus" selected={@trip.transportation_mean == "bus"}>Bus</option>
-
+        
         <option value="train" selected={@trip.transportation_mean == "train"}>Train</option>
       </select>
       <%= if @changeset.errors[:transportation_mean] do %>
@@ -52,7 +52,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Source City *
@@ -70,7 +70,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Destination City *
@@ -88,7 +88,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Departure Time *
@@ -106,7 +106,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Arrival Time *
@@ -124,11 +124,11 @@
         </p>
       <% end %>
     </div>
-
+    
     <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">
       <em>Trip duration will be automatically calculated from departure and arrival times</em>
     </p>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Price (€) *</label>
       <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -159,14 +159,14 @@
         >
           ✓ Recommendation calculated!
         </div>
-
+        
         <div
           id="error-message"
           style="display: none; color: #dc2626; font-size: 0.875rem; font-weight: 500;"
         >
         </div>
       </div>
-
+      
       <div
         id="recommendation-result"
         style="display: none; margin-top: 1rem; padding: 1rem; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px;"
@@ -174,16 +174,16 @@
         <h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">
           Price Recommendation
         </h4>
-
+        
         <div id="recommendation-content">
           <p style="margin-bottom: 0.5rem;">
             Recommended Price: <strong><span id="recommended-price-value">€0.00</span></strong>
           </p>
-
+          
           <p style="margin-bottom: 1rem; color: #6b7280; font-size: 0.875rem;">
             Based on <span id="similar-trips-count">0</span> similar trips
           </p>
-
+          
           <button
             type="button"
             id="use-recommended-price-btn"
@@ -192,7 +192,7 @@
             Use This Price
           </button>
         </div>
-
+        
         <div
           id="no-recommendation-message"
           style="display: none; color: #6b7280; font-style: italic;"
@@ -200,14 +200,14 @@
           No similar trips found for recommendation.
         </div>
       </div>
-
+      
       <%= if @changeset.errors[:price] do %>
         <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
           {translate_error(@changeset.errors[:price])}
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         CO₂ Pollution (kg) *
@@ -227,7 +227,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Trip Dates (YYYY-MM-DD, comma-separated) *
@@ -246,7 +246,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Available Tickets *
@@ -265,7 +265,7 @@
         </p>
       <% end %>
     </div>
-
+    
     <div style="display: flex; gap: 1rem; margin-top: 2rem;">
       <button
         type="submit"

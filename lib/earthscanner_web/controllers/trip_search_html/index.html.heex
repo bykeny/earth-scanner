@@ -1,6 +1,6 @@
 <div class="max-w-4xl mx-auto px-4 py-6">
   <h1 class="text-2xl font-bold mb-4">Search Trips</h1>
-
+  
   <.form
     for={%{}}
     as={:search}
@@ -35,7 +35,6 @@
       >
         Filters
       </button>
-
       <button
         type="button"
         id="show-highlights"
@@ -45,13 +44,13 @@
       </button>
     </div>
   </.form>
-
+  
   <div
     id="filters-panel"
     class="filters hidden bg-slate-800/80 text-slate-100 p-4 rounded-lg mt-5 mb-6"
   >
     <h3 class="text-lg font-semibold mb-3">Filters</h3>
-
+    
     <form
       method="get"
       action={~p"/search"}
@@ -69,7 +68,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Max Price (€)</label>
         <input
@@ -79,7 +78,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Min Duration (hours)</label>
         <input
@@ -89,7 +88,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Max Duration (hours)</label>
         <input
@@ -99,7 +98,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Max CO₂ (kg)</label>
         <input
@@ -110,7 +109,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Depart After</label>
         <input
@@ -120,7 +119,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Depart Before</label>
         <input
@@ -130,7 +129,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Arrive After</label>
         <input
@@ -140,7 +139,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div>
         <label class="block text-xs font-medium text-slate-200 mb-1">Arrive Before</label>
         <input
@@ -150,7 +149,7 @@
           class="w-full rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-sm text-slate-100"
         />
       </div>
-
+      
       <div class="col-span-full flex gap-2 mt-2">
         <button
           type="submit"
@@ -167,7 +166,7 @@
       </div>
     </form>
   </div>
-
+  
   <%= if @trips do %>
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
       <!-- Results count -->
@@ -189,11 +188,11 @@
           <option value="departure_time" selected={@sort_by == "departure_time"}>
             Departure Time
           </option>
-
+          
           <option value="price" selected={@sort_by == "price"}>Price</option>
-
+          
           <option value="co2" selected={@sort_by == "co2"}>CO₂ Pollution</option>
-
+          
           <option value="duration" selected={@sort_by == "duration"}>Duration</option>
         </select>
         <!-- Direction -->
@@ -202,7 +201,7 @@
           class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-slate-100"
         >
           <option value="asc" selected={@sort_dir == "asc"}>↑</option>
-
+          
           <option value="desc" selected={@sort_dir == "desc"}>↓</option>
         </select>
         <!-- Button -->
@@ -215,7 +214,7 @@
       </form>
     </div>
   <% end %>
-
+  
   <%= if @highlighted != [] do %>
     <div
       id="highlighted-section"
@@ -229,43 +228,39 @@
       >
         ×
       </button>
-
       <h2 class="text-xl font-bold mb-3">Highlighted Trips</h2>
-
+      
       <div class="flex flex-col gap-4">
         <%= for trip <- @highlighted do %>
           <div class="relative rounded-md border border-slate-700 bg-slate-800 p-4">
-            
-<!-- Dynamic Badges Row -->
+            <!-- Dynamic Badges Row -->
             <div class="absolute top-2 right-2 flex flex-wrap gap-2">
-              <% cheapest = Enum.min_by(@trips, & &1.price) %>
-              <% fastest = Enum.min_by(@trips, & &1.duration_minutes) %>
-              <% greenest = Enum.min_by(@trips, & &1.co2_pollution) %>
-
+              <% cheapest = Enum.min_by(@trips, & &1.price) %> <% fastest =
+                Enum.min_by(@trips, & &1.duration_minutes) %> <% greenest =
+                Enum.min_by(@trips, & &1.co2_pollution) %>
               <%= if trip.id == cheapest.id do %>
                 <span class="bg-green-600 text-white text-xs px-2 py-1 rounded">Cheapest</span>
               <% end %>
-
+              
               <%= if trip.id == fastest.id do %>
                 <span class="bg-blue-600 text-white text-xs px-2 py-1 rounded">Fastest</span>
               <% end %>
-
+              
               <%= if trip.id == greenest.id do %>
                 <span class="bg-emerald-600 text-white text-xs px-2 py-1 rounded">Greenest</span>
               <% end %>
             </div>
-            
-<!-- Trip content -->
+            <!-- Trip content -->
             <.trip_card trip={trip} />
           </div>
         <% end %>
       </div>
     </div>
   <% end %>
-
+  
   <%= if @trips do %>
     <h2 class="text-xl font-semibold mb-3">{@count} trips found</h2>
-
+    
     <%= if @count == 0 do %>
       <p class="text-slate-300">No trips found.</p>
     <% else %>

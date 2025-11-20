@@ -18,6 +18,7 @@ defmodule Earthscanner.Trips.Trip do
     field :available_tickets, :integer
 
     belongs_to :admin, Earthscanner.Accounts.User, foreign_key: :admin_id
+    has_many :bookings, Earthscanner.Bookings.Booking
 
     timestamps()
   end

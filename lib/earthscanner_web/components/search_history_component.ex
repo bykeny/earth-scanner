@@ -41,15 +41,18 @@ defmodule EarthscannerWeb.Components.SearchHistoryComponent do
                 <span class="truncate">{search.destination_city}</span>
               </div>
 
-              <a
-                href={~p"/profile/searches/#{search.id}"}
-                data-method="delete"
-                data-confirm="Remove this search from history?"
-                class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-all duration-200"
-                title="Remove search"
-              >
-                <.icon name="hero-x-mark" class="w-4 h-4" />
-              </a>
+              <form method="post" action={~p"/profile/searches/#{search.id}"} style="display: inline;">
+                <input type="hidden" name="_method" value="delete" />
+                <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
+                <button
+                  type="submit"
+                  onclick="return confirm('Remove this search from history?')"
+                  class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-all duration-200"
+                  title="Remove search"
+                >
+                  <.icon name="hero-x-mark" class="w-4 h-4" />
+                </button>
+              </form>
             </div>
             <!-- Search Details -->
             <div class="flex items-center text-xs text-gray-500 space-x-4">
@@ -87,14 +90,17 @@ defmodule EarthscannerWeb.Components.SearchHistoryComponent do
         </div>
         <!-- Clear All Button -->
         <div class="mt-6 text-center">
-          <a
-            href={~p"/profile/searches"}
-            data-method="delete"
-            data-confirm="Clear all search history? This action cannot be undone."
-            class="text-sm text-gray-500 hover:text-red-600 transition-colors duration-200"
-          >
-            <.icon name="hero-trash" class="w-4 h-4 mr-1 inline" /> Clear All History
-          </a>
+          <form method="post" action={~p"/profile/searches"} style="display: inline;">
+            <input type="hidden" name="_method" value="delete" />
+            <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
+            <button
+              type="submit"
+              onclick="return confirm('Clear all search history? This action cannot be undone.')"
+              class="text-sm text-gray-500 hover:text-red-600 transition-colors duration-200"
+            >
+              <.icon name="hero-trash" class="w-4 h-4 mr-1 inline" /> Clear All History
+            </button>
+          </form>
         </div>
       <% end %>
     </div>

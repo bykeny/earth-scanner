@@ -51,6 +51,7 @@ defmodule EarthscannerWeb.Router do
     delete "/profile/searches", ProfileController, :clear_all_searches
     get "/trips/search", TripController, :search
     get "/trips/:id", TripController, :show
+    post "/trips/:id/purchase", TripController, :purchase
     get "/register", RegistrationController, :new
     post "/register", RegistrationController, :create
     get "/login", SessionController, :new
