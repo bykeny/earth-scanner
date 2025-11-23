@@ -137,7 +137,6 @@ defmodule EarthscannerWeb.LayoutsTest do
       refute html =~ "My Trips"
       refute html =~ "Create Trip"
       refute html =~ "Future Trips"
-      refute html =~ "Past Trips"
 
       # But they should still see their profile/logout links
       assert html =~ "My Account"

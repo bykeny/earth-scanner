@@ -153,6 +153,11 @@ defmodule EarthscannerWeb.Layouts do
       <!-- Left Section: Logo + Admin Links -->
       <div class="flex items-center space-x-10">
         <!-- Regular User Navigation -->
+        <!-- Logo -->
+        <div class="brand-logo flex items-center space-x-2">
+          <span class="text-2xl">🌍</span>
+          <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
+        </div>
         <%= if @current_user && @current_user.role == "regular" do %>
           <div class="flex items-center space-x-6 ml-6">
             <.link
@@ -161,13 +166,14 @@ defmodule EarthscannerWeb.Layouts do
             >
               Search Trips
             </.link>
+            <.link
+              navigate={~p"/past-trips"}
+              class="nav-link"
+            >
+              Past Trips
+            </.link>
           </div>
         <% end %>
-        <!-- Logo -->
-        <div class="brand-logo flex items-center space-x-2">
-          <span class="text-2xl">🌍</span>
-          <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
-        </div>
         <!-- Admin Navigation (only for admins) -->
         <%= if @current_user && @current_user.role == "admin" do %>
           <% current_path =

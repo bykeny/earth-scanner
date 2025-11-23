@@ -59,6 +59,7 @@ defmodule EarthscannerWeb.Router do
     delete "/logout", SessionController, :delete
     get "/search", TripSearchController, :index
     post "/search", TripSearchController, :search
+    get "/past-trips", PastTripsController, :index
   end
 
   scope "/", EarthscannerWeb do

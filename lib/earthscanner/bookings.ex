@@ -81,6 +81,21 @@ defmodule Earthscanner.Bookings do
   end
 
   @doc """
+  Creates a booking with the given attributes.
+
+  Preloads the associated `:user` and `:trip` on success.
+  """
+  def create_booking(attrs \\ %{}) do
+    %Booking{}
+    |> Booking.changeset(attrs)
+    |> Repo.insert()
+    |> case do
+      {:ok, booking} -> {:ok, Repo.preload(booking, [:user, :trip])}
+      error -> error
+    end
+  end
+
+  @doc """
   Purchase a ticket for a trip.
 
   This function handles the complete ticket purchasing process:
@@ -235,6 +250,33 @@ defmodule Earthscanner.Bookings do
     Booking
     |> where([b], b.user_id == ^user_id and b.status == "confirmed")
     |> select([b], b.trip_id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Returns all confirmed bookings for the given user
+  where the trip's departure date is in the past (departure_date < today).
+
+  Accepts either a user struct or a user_id.
+  Preloads the associated trip and sorts by departure_time (most recent first).
+  """
+  def get_user_past_bookings(%Earthscanner.Accounts.User{id: user_id}) do
+    get_user_past_bookings(user_id)
+  end
+
+  def get_user_past_bookings(user_id) when is_integer(user_id) do
+    today = Date.utc_today()
+
+    Booking
+    |> join(:inner, [b], t in Trip, on: t.id == b.trip_id)
+    |> where(
+      [b, t],
+      b.user_id == ^user_id and
+        b.status == "confirmed" and
+        fragment("DATE(?)", t.departure_time) < ^today
+    )
+    |> preload([_b, t], trip: t)
+    |> order_by([_b, t], desc: t.departure_time)
     |> Repo.all()
   end
 end
