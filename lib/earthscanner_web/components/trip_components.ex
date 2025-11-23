@@ -1,15 +1,68 @@
 defmodule EarthscannerWeb.TripComponents do
   use EarthscannerWeb, :html
 
+  alias Earthscanner.Trips.Trip
+
+  attr :trip, :map, required: true
+  attr :current_user, :map, default: nil
+  attr :purchased_trip_ids, :list, default: []
+
   def trip_card(assigns) do
+    # Determine if this trip is purchased by the current user
+    assigns = assign(assigns, :is_purchased, assigns.trip.id in assigns.purchased_trip_ids)
+    # Determine if this trip is sold out
+    assigns = assign(assigns, :is_sold_out, Trip.sold_out?(assigns.trip))
+
+    # Determine card styling based on status
+    card_classes =
+      cond do
+        assigns[:is_purchased] && assigns[:is_sold_out] ->
+          # Both purchased and sold out - show purchased state prominently
+          "block hover:bg-slate-700/50 transition-colors rounded-lg border-2 border-green-600/50"
+
+        assigns[:is_purchased] ->
+          # Purchased - green accent
+          "block hover:bg-slate-700/50 transition-colors rounded-lg border-2 border-green-600/50"
+
+        assigns[:is_sold_out] ->
+          # Sold out - muted styling
+          "block hover:bg-slate-700/50 transition-colors rounded-lg border-2 border-gray-600/50 opacity-75"
+
+        true ->
+          # Default styling
+          "block hover:bg-slate-700/50 transition-colors rounded-lg"
+      end
+
+    assigns = assign(assigns, :card_classes, card_classes)
+
     ~H"""
-    <.link
-      navigate={~p"/trips/#{@trip.id}"}
-      class="block hover:bg-slate-700/50 transition-colors rounded-lg"
-    >
-      <div class="trip-card">
+    <.link navigate={~p"/trips/#{@trip.id}"} class={@card_classes}>
+      <div class="trip-card relative">
         <%= if @trip.picture do %>
-          <img src={@trip.picture} class="w-full h-32 object-cover rounded-lg mb-3" />
+          <div class="relative">
+            <img src={@trip.picture} class="w-full h-32 object-cover rounded-lg mb-3" />
+            <%!-- Status badges positioned over the image --%>
+            <div class="absolute top-2 right-2 flex flex-col gap-1.5 items-end">
+              <%= if @is_purchased do %>
+                <.trip_status_badge status={:booked} />
+              <% end %>
+              <%= if @is_sold_out do %>
+                <.trip_status_badge status={:sold_out} />
+              <% end %>
+            </div>
+          </div>
+        <% else %>
+          <%!-- If no image, position badges at top-right of card --%>
+          <%= if @is_purchased or @is_sold_out do %>
+            <div class="flex justify-end mb-2 gap-1.5">
+              <%= if @is_purchased do %>
+                <.trip_status_badge status={:booked} />
+              <% end %>
+              <%= if @is_sold_out do %>
+                <.trip_status_badge status={:sold_out} />
+              <% end %>
+            </div>
+          <% end %>
         <% end %>
 
         <div class="flex items-center justify-between mb-2">
@@ -31,9 +84,17 @@ defmodule EarthscannerWeb.TripComponents do
           <div>
             <span class="font-medium">Seats:</span>
             <%= if @trip.available_tickets > 0 do %>
-              <span class="text-green-400">{@trip.available_tickets} available</span>
+              <span
+                class="text-green-400"
+                role="status"
+                aria-label="{@trip.available_tickets} tickets available"
+              >
+                {@trip.available_tickets} available
+              </span>
             <% else %>
-              <span class="text-red-400">Sold out</span>
+              <span class="text-red-400" role="status" aria-label="This trip is sold out">
+                Sold out
+              </span>
             <% end %>
           </div>
         </div>

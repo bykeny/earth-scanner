@@ -3,6 +3,7 @@ defmodule EarthscannerWeb.TripSearchController do
 
   alias Earthscanner.Trips
   alias Earthscanner.SearchHistory
+  alias Earthscanner.Bookings
 
   # GET /search
   def index(conn, params) do
@@ -40,6 +41,14 @@ defmodule EarthscannerWeb.TripSearchController do
       save_search_to_history(conn.assigns.current_user, source, destination, filters_and_sort)
     end
 
+    # Get purchased trip IDs for the current user
+    purchased_trip_ids =
+      if conn.assigns[:current_user] do
+        Bookings.get_purchased_trip_ids(conn.assigns.current_user.id)
+      else
+        []
+      end
+
     render(conn, :index,
       source: source,
       destination: destination,
@@ -49,7 +58,8 @@ defmodule EarthscannerWeb.TripSearchController do
       trips: trips,
       highlighted: highlighted,
       count: count,
-      search_performed: search_performed
+      search_performed: search_performed,
+      purchased_trip_ids: purchased_trip_ids
     )
   end
 

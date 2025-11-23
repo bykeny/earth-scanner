@@ -945,4 +945,33 @@ defmodule Earthscanner.TripsTest do
       assert result2.admin_id != admin1.id
     end
   end
+
+  describe "sold_out?/1" do
+    test "returns true when trip has 0 available tickets" do
+      trip = trip_fixture()
+      sold_out_trip = %{trip | available_tickets: 0}
+
+      assert Trip.sold_out?(sold_out_trip) == true
+    end
+
+    test "returns false when trip has available tickets" do
+      trip = trip_fixture(%{available_tickets: 10})
+
+      assert Trip.sold_out?(trip) == false
+    end
+
+    test "returns false when trip has 1 available ticket" do
+      trip = trip_fixture(%{available_tickets: 1})
+
+      assert Trip.sold_out?(trip) == false
+    end
+
+    test "returns true for exactly 0 tickets" do
+      trip = trip_fixture()
+      # Manually set to 0 to test edge case
+      trip_with_zero = %{trip | available_tickets: 0}
+
+      assert Trip.sold_out?(trip_with_zero) == true
+    end
+  end
 end

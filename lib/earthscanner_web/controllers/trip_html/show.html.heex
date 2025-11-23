@@ -119,13 +119,21 @@
 
         <div class="space-y-3">
           <%= if @sold_out? do %>
-            <div class="bg-red-50 border border-red-200 rounded-lg p-3">
+            <div
+              class="bg-red-50 border border-red-200 rounded-lg p-3"
+              role="status"
+              aria-label="This trip is sold out"
+            >
               <p class="text-red-800 font-medium">Sold Out</p>
 
               <p class="text-red-600 text-sm">No tickets available</p>
             </div>
           <% else %>
-            <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+            <div
+              class="bg-green-50 border border-green-200 rounded-lg p-3"
+              role="status"
+              aria-label="{@trip.available_tickets} tickets available"
+            >
               <p class="text-green-800 font-medium">
                 {@trip.available_tickets} tickets available
               </p>
@@ -164,12 +172,20 @@
         <div class="mt-4 sm:mt-0">
           <%= cond do %>
             <% @sold_out? -> %>
-              <button class="btn btn-disabled btn-lg" disabled>
+              <button
+                class="btn btn-disabled btn-lg w-full sm:w-auto min-h-[44px]"
+                disabled
+                aria-label="Cannot purchase - this trip is sold out"
+              >
                 <.icon name="hero-x-mark" class="w-5 h-5 mr-2" /> Sold Out
               </button>
             <% @has_purchased? -> %>
               <div class="text-center">
-                <button class="btn btn-success btn-lg" disabled>
+                <button
+                  class="btn btn-success btn-lg w-full sm:w-auto min-h-[44px]"
+                  disabled
+                  aria-label="You have already purchased a ticket for this trip"
+                >
                   <.icon name="hero-check-circle" class="w-5 h-5 mr-2" /> Ticket Purchased
                 </button>
                 <p class="text-sm text-gray-600 mt-2">
@@ -181,7 +197,7 @@
                 href={~p"/trips/#{@trip.id}/purchase"}
                 method="post"
                 data-confirm="Are you sure you want to purchase a ticket for this trip?"
-                class="btn btn-primary btn-lg"
+                class="btn btn-primary btn-lg w-full sm:w-auto min-h-[44px]"
               >
                 <.icon name="hero-ticket" class="w-5 h-5 mr-2" /> Purchase Ticket
               </.link>

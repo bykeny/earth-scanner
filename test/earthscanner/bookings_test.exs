@@ -288,4 +288,62 @@ defmodule Earthscanner.BookingsTest do
       assert length(past_bookings) == 0
     end
   end
+
+  describe "get_purchased_trip_ids/1" do
+    test "returns trip IDs for confirmed bookings only" do
+      user = user_fixture()
+      trip1 = trip_fixture()
+      trip2 = trip_fixture()
+      trip3 = trip_fixture()
+
+      # Confirmed bookings
+      booking_fixture(%{user_id: user.id, trip_id: trip1.id, status: "confirmed"})
+      booking_fixture(%{user_id: user.id, trip_id: trip2.id, status: "confirmed"})
+
+      # Cancelled booking - should not be included
+      booking_fixture(%{user_id: user.id, trip_id: trip3.id, status: "cancelled"})
+
+      trip_ids = Bookings.get_purchased_trip_ids(user.id)
+
+      assert length(trip_ids) == 2
+      assert trip1.id in trip_ids
+      assert trip2.id in trip_ids
+      assert trip3.id not in trip_ids
+    end
+
+    test "returns empty list when user has no confirmed bookings" do
+      user = user_fixture()
+
+      trip_ids = Bookings.get_purchased_trip_ids(user.id)
+
+      assert trip_ids == []
+    end
+
+    test "returns empty list for non-existent user" do
+      trip_ids = Bookings.get_purchased_trip_ids(999_999)
+
+      assert trip_ids == []
+    end
+
+    test "only returns trip IDs for the specified user" do
+      user1 = user_fixture()
+      user2 = user_fixture()
+      trip1 = trip_fixture()
+      trip2 = trip_fixture()
+
+      booking_fixture(%{user_id: user1.id, trip_id: trip1.id, status: "confirmed"})
+      booking_fixture(%{user_id: user2.id, trip_id: trip2.id, status: "confirmed"})
+
+      user1_trip_ids = Bookings.get_purchased_trip_ids(user1.id)
+      user2_trip_ids = Bookings.get_purchased_trip_ids(user2.id)
+
+      assert length(user1_trip_ids) == 1
+      assert trip1.id in user1_trip_ids
+      assert trip2.id not in user1_trip_ids
+
+      assert length(user2_trip_ids) == 1
+      assert trip2.id in user2_trip_ids
+      assert trip1.id not in user2_trip_ids
+    end
+  end
 end

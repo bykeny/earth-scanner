@@ -170,4 +170,18 @@ defmodule Earthscanner.Trips.Trip do
   end
 
   defp calculate_duration(changeset), do: changeset
+
+  @doc """
+  Returns true if the trip is sold out (no available tickets).
+
+  ## Examples
+
+      iex> sold_out?(%Trip{available_tickets: 0})
+      true
+
+      iex> sold_out?(%Trip{available_tickets: 5})
+      false
+
+  """
+  def sold_out?(%__MODULE__{available_tickets: tickets}), do: tickets == 0
 end

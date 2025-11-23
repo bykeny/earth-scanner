@@ -438,6 +438,57 @@ defmodule EarthscannerWeb.CoreComponents do
   end
 
   @doc """
+  Renders a trip status badge for visual indicators.
+
+  Supports two status types:
+  - `:booked` - Green badge with checkmark icon for purchased trips
+  - `:sold_out` - Gray badge with cross icon for sold-out trips
+
+  ## Examples
+
+      <.trip_status_badge status={:booked} />
+      <.trip_status_badge status={:sold_out} />
+  """
+  attr :status, :atom, required: true, values: [:booked, :sold_out]
+  attr :class, :string, default: nil
+
+  def trip_status_badge(%{status: :booked} = assigns) do
+    ~H"""
+    <span
+      class={[
+        "inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium",
+        "bg-green-100 text-green-800 border border-green-200",
+        "shadow-sm",
+        @class
+      ]}
+      role="status"
+      aria-label="This trip has been booked"
+    >
+      <.icon name="hero-check-circle" class="size-3 sm:size-4" />
+      <span class="whitespace-nowrap">Booked</span>
+    </span>
+    """
+  end
+
+  def trip_status_badge(%{status: :sold_out} = assigns) do
+    ~H"""
+    <span
+      class={[
+        "inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium",
+        "bg-gray-100 text-gray-600 border border-gray-200",
+        "shadow-sm",
+        @class
+      ]}
+      role="status"
+      aria-label="This trip is sold out"
+    >
+      <.icon name="hero-no-symbol" class="size-3 sm:size-4" />
+      <span class="whitespace-nowrap">Sold Out</span>
+    </span>
+    """
+  end
+
+  @doc """
   Translates an error message using gettext.
   """
   def translate_error({msg, opts}) do

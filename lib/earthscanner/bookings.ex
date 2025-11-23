@@ -218,4 +218,23 @@ defmodule Earthscanner.Bookings do
     |> order_by([b, t], desc: t.departure_time)
     |> Repo.all()
   end
+
+  @doc """
+  Returns a list of trip IDs that a user has purchased (confirmed bookings).
+
+  ## Examples
+
+      iex> get_purchased_trip_ids(123)
+      [1, 2, 3]
+
+      iex> get_purchased_trip_ids(999)
+      []
+
+  """
+  def get_purchased_trip_ids(user_id) do
+    Booking
+    |> where([b], b.user_id == ^user_id and b.status == "confirmed")
+    |> select([b], b.trip_id)
+    |> Repo.all()
+  end
 end

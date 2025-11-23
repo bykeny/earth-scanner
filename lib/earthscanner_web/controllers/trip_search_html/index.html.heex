@@ -251,7 +251,7 @@
               <% end %>
             </div>
             <!-- Trip content -->
-            <.trip_card trip={trip} />
+            <.trip_card trip={trip} purchased_trip_ids={@purchased_trip_ids} />
           </div>
         <% end %>
       </div>
@@ -268,7 +268,7 @@
       <div class="flex flex-col gap-4">
         <%= for trip <- @trips do %>
           <div class="rounded-lg border border-slate-700 bg-slate-800/80 p-4 shadow-sm">
-            <.trip_card trip={trip} />
+            <.trip_card trip={trip} purchased_trip_ids={@purchased_trip_ids} />
           </div>
         <% end %>
       </div>
