@@ -152,6 +152,12 @@ defmodule EarthscannerWeb.Layouts do
     <nav class="navbar flex items-center justify-between px-8 py-3 bg-white shadow">
       <!-- Left Section: Logo + Admin Links -->
       <div class="flex items-center space-x-10">
+        <% current_path =
+          cond do
+            Map.has_key?(assigns, :current_path) -> assigns.current_path
+            Map.has_key?(assigns, :conn) -> assigns.conn.request_path
+            true -> ""
+          end %>
         <!-- Regular User Navigation -->
         <!-- Logo -->
         <div class="brand-logo flex items-center space-x-2">
@@ -162,13 +168,28 @@ defmodule EarthscannerWeb.Layouts do
           <div class="flex items-center space-x-6 ml-6">
             <.link
               navigate={~p"/search"}
-              class="nav-link"
+              class={[
+                "nav-link",
+                current_path == "/search" && "active"
+              ]}
             >
               Search Trips
             </.link>
             <.link
+              navigate={~p"/upcoming-trips"}
+              class={[
+                "nav-link",
+                current_path == "/upcoming-trips" && "active"
+              ]}
+            >
+              Upcoming Trips
+            </.link>
+            <.link
               navigate={~p"/past-trips"}
-              class="nav-link"
+              class={[
+                "nav-link",
+                current_path == "/past-trips" && "active"
+              ]}
             >
               Past Trips
             </.link>
@@ -176,12 +197,6 @@ defmodule EarthscannerWeb.Layouts do
         <% end %>
         <!-- Admin Navigation (only for admins) -->
         <%= if @current_user && @current_user.role == "admin" do %>
-          <% current_path =
-            cond do
-              Map.has_key?(assigns, :current_path) -> assigns.current_path
-              Map.has_key?(assigns, :conn) -> assigns.conn.request_path
-              true -> ""
-            end %>
           <div class="flex items-center space-x-6 ml-6">
             <.link
               navigate={~p"/admin/trips"}
@@ -239,17 +254,14 @@ defmodule EarthscannerWeb.Layouts do
           color: #374151;
           text-decoration: none;
           transition: all 0.2s ease;
-          border-bottom: 2px solid transparent;
-          padding-bottom: 3px;
+          border-bottom: none;
+          padding-bottom: 0;
         }
         .nav-link:hover {
           color: #2563eb;
-          border-bottom-color: #2563eb;
         }
         .nav-link.active {
           color: #2563eb;
-          font-weight: 700;
-          border-bottom-color: #2563eb;
         }
         .logout-btn {
           background-color: #f87171;

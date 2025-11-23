@@ -38,6 +38,9 @@ defmodule EarthscannerWeb.LayoutsTest do
       refute html =~ "My Trips"
       refute html =~ "Create Trip"
 
+      assert html =~ "Upcoming Trips"
+      assert html =~ "Past Trips"
+
       # Assert logout is present
       assert html =~ "Hello, regular_user!"
       assert html =~ "Logout"
@@ -77,6 +80,22 @@ defmodule EarthscannerWeb.LayoutsTest do
 
       # Assert other links are not active
       refute html =~ ~r/<a[^>]*class="nav-link active"[^>]*>My Trips<\/a>/
+    end
+
+    test "highlights regular user nav based on current_path" do
+      user = %Earthscanner.Accounts.User{username: "regular_user", role: "regular"}
+      conn = Phoenix.ConnTest.build_conn()
+
+      html =
+        render_component(&EarthscannerWeb.Layouts.navbar/1,
+          current_user: user,
+          conn: conn,
+          current_path: "/upcoming-trips"
+        )
+
+      assert html =~ ~r/<a[^>]*class="nav-link active"[^>]*>\s*Upcoming Trips\s*<\/a>/
+      refute html =~ ~r/<a[^>]*class="nav-link active"[^>]*>\s*Search Trips\s*<\/a>/
+      refute html =~ ~r/<a[^>]*class="nav-link active"[^>]*>\s*Past Trips\s*<\/a>/
     end
   end
 
@@ -137,6 +156,8 @@ defmodule EarthscannerWeb.LayoutsTest do
       refute html =~ "My Trips"
       refute html =~ "Create Trip"
       refute html =~ "Future Trips"
+
+      assert html =~ "Upcoming Trips"
 
       # But they should still see their profile/logout links
       assert html =~ "My Account"

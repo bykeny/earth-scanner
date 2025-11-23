@@ -213,6 +213,32 @@ defmodule Earthscanner.Bookings do
   end
 
   @doc """
+  Lists upcoming purchased trips for a user (departure date is today or in the future).
+
+  Accepts either a user struct or a user_id.
+  Preloads the associated trip and sorts by departure_time (soonest first).
+  """
+  def get_user_future_bookings(%Earthscanner.Accounts.User{id: user_id}) do
+    get_user_future_bookings(user_id)
+  end
+
+  def get_user_future_bookings(user_id) when is_integer(user_id) do
+    today = Date.utc_today()
+
+    Booking
+    |> join(:inner, [b], t in Trip, on: t.id == b.trip_id)
+    |> where(
+      [b, t],
+      b.user_id == ^user_id and
+        b.status == "confirmed" and
+        fragment("DATE(?)", t.departure_time) >= ^today
+    )
+    |> preload([_b, t], trip: t)
+    |> order_by([_b, t], asc: t.departure_time)
+    |> Repo.all()
+  end
+
+  @doc """
   Lists past purchased trips for a user (trips that have already departed).
 
   ## Examples
