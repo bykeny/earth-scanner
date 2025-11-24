@@ -44,6 +44,26 @@ defmodule Earthscanner.Bookings do
   def get_booking!(id), do: Repo.get!(Booking, id) |> Repo.preload([:user, :trip])
 
   @doc """
+  Gets a single booking by id.
+  Returns nil if not found.
+
+  ## Examples
+
+      iex> get_booking(123)
+      %Booking{}
+
+      iex> get_booking(456)
+      nil
+
+  """
+  def get_booking(id) do
+    case Repo.get(Booking, id) do
+      nil -> nil
+      booking -> Repo.preload(booking, [:user, :trip])
+    end
+  end
+
+  @doc """
   Gets a booking by user and trip.
 
   ## Examples
@@ -160,6 +180,90 @@ defmodule Earthscanner.Bookings do
           end
       end
     end)
+  end
+
+  @doc """
+  Returns a ticket for a future trip.
+
+  This function:
+  - Validates the trip is in the future
+  - Validates the user owns the booking
+  - Marks the booking as cancelled
+  - Increments the available tickets for the trip
+  - Performs all operations atomically
+
+  ## Parameters
+    - booking_id: The ID of the booking to return
+    - user_id: The ID of the user returning the ticket (for authorization)
+
+  ## Returns
+    - {:ok, booking} if successful
+    - {:error, reason} if validation fails or user not authorized
+
+  ## Examples
+      iex> return_ticket(123, 456)
+      {:ok, %Booking{}}
+
+      iex> return_ticket(123, 789)
+      {:error, "Not authorized"}
+  """
+  def return_ticket(booking_id, user_id) do
+    Repo.transaction(fn ->
+      with {:ok, booking} <- get_and_validate_booking(booking_id, user_id),
+           {:ok, _} <- validate_future_trip(booking),
+           {:ok, _trip} <- increment_available_tickets(booking.trip_id),
+           {:ok, cancelled_booking} <- cancel_booking(booking) do
+        cancelled_booking
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  defp get_and_validate_booking(booking_id, user_id) do
+    case get_booking(booking_id) do
+      nil ->
+        {:error, "Booking not found"}
+
+      %Booking{user_id: ^user_id, status: "confirmed"} = booking ->
+        {:ok, booking}
+
+      %Booking{user_id: ^user_id, status: status} ->
+        {:error, "Booking is already #{status}"}
+
+      %Booking{} ->
+        {:error, "Not authorized"}
+    end
+  end
+
+  defp validate_future_trip(%Booking{trip: trip}) do
+    today = Date.utc_today()
+    departure_date = DateTime.to_date(trip.departure_time)
+
+    if Date.compare(departure_date, today) == :gt do
+      {:ok, trip}
+    else
+      {:error, "Cannot return ticket for past trips"}
+    end
+  end
+
+  defp increment_available_tickets(trip_id) do
+    case Repo.update_all(
+           from(t in Trip, where: t.id == ^trip_id),
+           inc: [available_tickets: 1]
+         ) do
+      {1, _} ->
+        {:ok, Repo.get!(Trip, trip_id)}
+
+      _ ->
+        {:error, "Failed to update trip"}
+    end
+  end
+
+  defp cancel_booking(booking) do
+    booking
+    |> Booking.cancel_changeset()
+    |> Repo.update()
   end
 
   @doc """

@@ -61,6 +61,7 @@ defmodule EarthscannerWeb.Router do
     post "/search", TripSearchController, :search
     get "/past-trips", PastTripsController, :index
     get "/upcoming-trips", UpcomingTripsController, :index
+    delete "/bookings/:id", UpcomingTripsController, :return_ticket
   end
 
   scope "/", EarthscannerWeb do

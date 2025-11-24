@@ -7,6 +7,7 @@ defmodule Earthscanner.Bookings.Booking do
   schema "bookings" do
     field :purchased_at, :utc_datetime
     field :status, :string, default: "confirmed"
+    field :cancelled_at, :utc_datetime
 
     belongs_to :user, Earthscanner.Accounts.User
     belongs_to :trip, Earthscanner.Trips.Trip
@@ -26,5 +27,17 @@ defmodule Earthscanner.Bookings.Booking do
     )
     |> foreign_key_constraint(:user_id)
     |> foreign_key_constraint(:trip_id)
+  end
+
+  @doc """
+  Changeset for cancelling a booking.
+  Sets status to "cancelled" and records the cancellation time.
+  """
+  def cancel_changeset(booking) do
+    booking
+    |> change(%{
+      status: "cancelled",
+      cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
   end
 end
