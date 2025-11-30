@@ -138,5 +138,56 @@ defmodule EarthscannerWeb.TripSearchControllerTest do
       assert html =~ "Sold Out"
       assert html =~ trip.source_city
     end
+
+    test "sorts trips by rating when requested", %{conn: conn} do
+      trip_high = trip_fixture(%{source_city: "Paris", destination_city: "London"})
+      trip_low = trip_fixture(%{source_city: "Paris", destination_city: "London"})
+
+      Earthscanner.Repo.update!(
+        Ecto.Changeset.change(trip_high,
+          average_rating: Decimal.new("4.7"),
+          review_count: 10
+        )
+      )
+
+      Earthscanner.Repo.update!(
+        Ecto.Changeset.change(trip_low,
+          average_rating: Decimal.new("3.1"),
+          review_count: 4
+        )
+      )
+
+      conn = get(conn, ~p"/search?source=Paris&destination=London&sort_by=rating&sort_dir=desc")
+
+      assert html_response(conn, 200)
+      ids = Enum.map(conn.assigns.trips, & &1.id)
+      assert [trip_high.id, trip_low.id] == ids
+    end
+
+    test "filters trips by minimum rating", %{conn: conn} do
+      trip_high = trip_fixture(%{source_city: "Paris", destination_city: "London"})
+      trip_low = trip_fixture(%{source_city: "Paris", destination_city: "London"})
+
+      Earthscanner.Repo.update!(
+        Ecto.Changeset.change(trip_high,
+          average_rating: Decimal.new("4.2"),
+          review_count: 8
+        )
+      )
+
+      Earthscanner.Repo.update!(
+        Ecto.Changeset.change(trip_low,
+          average_rating: Decimal.new("3.4"),
+          review_count: 5
+        )
+      )
+
+      conn = get(conn, ~p"/search?source=Paris&destination=London&min_rating=4")
+
+      assert html_response(conn, 200)
+      ids = Enum.map(conn.assigns.trips, & &1.id)
+      assert trip_high.id in ids
+      refute trip_low.id in ids
+    end
   end
 end

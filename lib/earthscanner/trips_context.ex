@@ -483,6 +483,7 @@ defmodule Earthscanner.Trips do
         "price" -> :price
         "co2" -> :co2_pollution
         "duration" -> :duration_minutes
+        "rating" -> :average_rating
         "departure_time" -> :departure_time
         _ -> :departure_time
       end
@@ -583,6 +584,7 @@ defmodule Earthscanner.Trips do
 
     * "price_min"
     * "price_max"
+    * "min_rating" (1-5)
     * "duration_min" (hours)
     * "duration_max" (hours)
     * "co2_max"
@@ -596,6 +598,7 @@ defmodule Earthscanner.Trips do
   def filter_trips(base_query \\ Trip, params) when is_map(params) do
     base_query
     |> filter_price(params)
+    |> filter_min_rating(params)
     |> filter_duration(params)
     |> filter_co2(params)
     |> filter_departure_time(params)
@@ -620,6 +623,23 @@ defmodule Earthscanner.Trips do
   end
 
   defp filter_price(query, _params), do: query
+
+  # --- average rating minimum ---
+  defp filter_min_rating(query, %{"min_rating" => rating}) when rating not in [nil, ""] do
+    case Integer.parse(rating) do
+      {value, ""} when value in 1..5 ->
+        min_rating = Decimal.new(value)
+
+        from t in query,
+          where: not is_nil(t.average_rating),
+          where: t.average_rating >= ^min_rating
+
+      _ ->
+        query
+    end
+  end
+
+  defp filter_min_rating(query, _params), do: query
 
   # --- duration range (hours -> minutes) ---
   defp filter_duration(query, %{"duration_min" => min} = params) when min not in [nil, ""] do

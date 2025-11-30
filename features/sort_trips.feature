@@ -33,3 +33,12 @@ Feature: Sort Trips
   Scenario: Sort by departure_time descending
     When I sort trips by "departure_time" "desc"
     Then the departure order should be: 12:00, 10:00, 09:00
+
+  Scenario: Sort by rating descending
+    Given the following rated trips exist:
+      | average_rating | price | co2_pollution | duration_minutes | departure_time       |
+      | 4.8            | 30    | 20            | 60               | 2025-01-02T10:00:00Z |
+      | 3.5            | 25    | 25            | 90               | 2025-01-02T09:00:00Z |
+      | 4.2            | 40    | 30            | 120              | 2025-01-02T11:00:00Z |
+    When I sort trips by "rating" "desc"
+    Then the rating order should be: 4.8, 4.2, 3.5

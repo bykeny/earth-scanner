@@ -22,7 +22,13 @@ defmodule TripSearchSteps do
             arrival_time: DateTime.from_iso8601!(row["arrival_time"]),
             available_tickets: 10,
             trip_dates: [~D[2099-01-01]],
-            admin_id: 1
+            admin_id: 1,
+            average_rating:
+              case Map.get(row, "rating") do
+                nil -> nil
+                "" -> nil
+                value -> Decimal.new(value)
+              end
           })
       end)
 
@@ -107,6 +113,19 @@ defmodule TripSearchSteps do
                  )
 
                time_only >= t_after and time_only <= t_before
+             end)
+
+      {:ok, state}
+    end
+  end
+
+  then_ ~r/^the result ratings should be >= (?<value>\\d+\\.\\d+)$/ do
+    fn state, %{value: v} ->
+      min_rating = Decimal.new(v)
+
+      assert Enum.all?(state.results, fn trip ->
+               trip.average_rating &&
+                 Decimal.cmp(trip.average_rating, min_rating) in [:gt, :eq]
              end)
 
       {:ok, state}

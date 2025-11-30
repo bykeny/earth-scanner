@@ -28,6 +28,12 @@ Feature: Trip Search
     Then I should see 1 trip
     And the result CO₂ should be <= 30
 
+  Scenario: Filter trips by minimum rating
+    When I search trips from "Hamburg" to "Berlin" with:
+      | min_rating | 4 |
+    Then I should see 1 trip
+    And the result ratings should be >= 4.0
+
   Scenario: Filter trips by duration range
     When I search trips from "Hamburg" to "Berlin" with:
       | duration_max | 2 |

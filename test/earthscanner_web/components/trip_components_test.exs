@@ -146,7 +146,8 @@ defmodule EarthscannerWeb.TripComponentsTest do
           purchased_trip_ids: [trip.id]
         )
 
-      assert html =~ "border-2 border-green-600/50"
+      assert html =~ "bg-white hover:shadow-lg"
+      refute html =~ "opacity-80"
     end
 
     test "applies gray border and reduced opacity to sold out trips", %{trip: trip} do
@@ -158,7 +159,7 @@ defmodule EarthscannerWeb.TripComponentsTest do
           purchased_trip_ids: []
         )
 
-      assert html =~ "border-2 border-gray-600/50 opacity-75"
+      assert html =~ "bg-white opacity-80"
     end
 
     test "applies green border to trips that are both purchased and sold out", %{trip: trip} do
@@ -171,8 +172,8 @@ defmodule EarthscannerWeb.TripComponentsTest do
         )
 
       # Should prioritize purchased state
-      assert html =~ "border-2 border-green-600/50"
-      refute html =~ "opacity-75"
+      assert html =~ "bg-white hover:shadow-lg"
+      refute html =~ "opacity-80"
     end
 
     test "applies default styling to regular trips", %{trip: trip} do
@@ -183,7 +184,8 @@ defmodule EarthscannerWeb.TripComponentsTest do
         )
 
       # Should not have special border styling
-      refute html =~ "border-2"
+      refute html =~ "opacity-80"
+      assert html =~ "hover:shadow-md"
     end
 
     test "includes accessibility attributes for badges", %{trip: trip} do

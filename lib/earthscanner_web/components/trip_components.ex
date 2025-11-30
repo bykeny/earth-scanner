@@ -18,19 +18,19 @@ defmodule EarthscannerWeb.TripComponents do
       cond do
         assigns[:is_purchased] && assigns[:is_sold_out] ->
           # Both purchased and sold out - show purchased state prominently
-          "block hover:bg-slate-700/50 transition-colors rounded-lg border-2 border-green-600/50"
+          "block transition-colors rounded-lg bg-white hover:shadow-lg"
 
         assigns[:is_purchased] ->
           # Purchased - green accent
-          "block hover:bg-slate-700/50 transition-colors rounded-lg border-2 border-green-600/50"
+          "block transition-colors rounded-lg bg-white hover:shadow-lg"
 
         assigns[:is_sold_out] ->
           # Sold out - muted styling
-          "block hover:bg-slate-700/50 transition-colors rounded-lg border-2 border-gray-600/50 opacity-75"
+          "block transition-colors rounded-lg bg-white opacity-80 hover:shadow-md"
 
         true ->
           # Default styling
-          "block hover:bg-slate-700/50 transition-colors rounded-lg"
+          "block transition-colors rounded-lg bg-white hover:shadow-md"
       end
 
     assigns = assign(assigns, :card_classes, card_classes)
@@ -66,13 +66,30 @@ defmodule EarthscannerWeb.TripComponents do
         <% end %>
 
         <div class="flex items-center justify-between mb-2">
-          <h4 class="text-lg font-semibold text-white">
+          <h4 class="text-lg font-semibold text-slate-900">
             {@trip.source_city} → {@trip.destination_city}
           </h4>
-          <span class="text-sm font-medium text-green-400">${@trip.price}</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <%= if @trip.average_rating do %>
+            <div class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-sm text-amber-800">
+              <.icon name="hero-star" class="h-4 w-4" />
+              <span>{Decimal.round(@trip.average_rating, 1) |> Decimal.to_string(:normal)}</span>
+              <%= if @trip.review_count && @trip.review_count > 0 do %>
+                <span class="text-xs text-amber-700">({@trip.review_count} reviews)</span>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-xs text-slate-500">No ratings yet</div>
+          <% end %>
+
+          <span class="text-base font-semibold text-emerald-600 whitespace-nowrap">
+            ${@trip.price}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-sm text-slate-600">
           <div><span class="font-medium">Transport:</span> {@trip.transportation_mean}</div>
 
           <div><span class="font-medium">CO₂:</span> {@trip.co2_pollution} kg</div>
