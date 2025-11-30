@@ -18,11 +18,17 @@ defmodule EarthscannerWeb.Admin.TripController do
 
   def show(conn, %{"id" => id}) do
     trip = Trips.get_trip!(id)
+    current_user = conn.assigns.current_user
 
-    # Ensure admin can only view their own trips
-    if trip.admin_id == conn.assigns.current_user.id do
-      render(conn, :show, trip: trip)
+    # SECURITY: Ensure admin can only view their own trips and associated reviews
+    # Reviews are only loaded AFTER authorization check passes
+    if trip.admin_id == current_user.id do
+      # Load reviews for this trip (admin owns trip, so can view its reviews)
+      reviews = Trips.list_reviews_for_trip(trip.id)
+
+      render(conn, :show, trip: trip, reviews: reviews)
     else
+      # Unauthorized: Do not expose trip details or reviews
       conn
       |> put_flash(:error, "You can only view your own trips.")
       |> redirect(to: ~p"/admin/trips/future")

@@ -2,6 +2,8 @@ defmodule EarthscannerWeb.TripHTML do
   use EarthscannerWeb, :html
   import EarthscannerWeb.Components.RecommendationsComponent
 
+  alias EarthscannerWeb.ReviewHTML
+
   embed_templates "trip_html/*"
 
   @doc """
