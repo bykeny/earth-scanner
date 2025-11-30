@@ -62,16 +62,16 @@ defmodule EarthscannerWeb.Router do
     get "/past-trips", PastTripsController, :index
     get "/upcoming-trips", UpcomingTripsController, :index
     delete "/bookings/:id", UpcomingTripsController, :return_ticket
+  end
+
+  scope "/", EarthscannerWeb do
+    pipe_through [:browser, :require_authentication]
 
     # Review routes - EXTRA-01: Rate and Review Completed Trip
     get "/trips/:trip_id/reviews/new", ReviewController, :new
     post "/trips/:trip_id/reviews", ReviewController, :create
     get "/reviews/:id/edit", ReviewController, :edit
     put "/reviews/:id", ReviewController, :update
-  end
-
-  scope "/", EarthscannerWeb do
-    pipe_through [:browser, :require_authentication]
 
     live "/profile/edit", ProfileLive, :edit
   end

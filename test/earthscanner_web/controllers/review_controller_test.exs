@@ -79,14 +79,14 @@ defmodule EarthscannerWeb.ReviewControllerTest do
       {:ok, _review} =
         Trips.create_review(regular_user, past_trip, %{
           rating: 4,
-          review_text: "Good trip overall"
+          review_text: "Good trip overall, really enjoyed it!"
         })
 
       conn = conn |> log_in_user(regular_user) |> get(~p"/trips/#{past_trip.id}/reviews/new")
 
       assert html_response(conn, 200)
       assert conn.resp_body =~ "Update Review"
-      assert conn.resp_body =~ "Good trip overall"
+      assert conn.resp_body =~ "Good trip overall, really enjoyed it!"
     end
 
     test "redirects if user hasn't purchased trip", %{
@@ -195,7 +195,7 @@ defmodule EarthscannerWeb.ReviewControllerTest do
       {:ok, _review} =
         Trips.create_review(regular_user, past_trip, %{
           rating: 3,
-          review_text: "It was okay"
+          review_text: "It was okay, nothing special though."
         })
 
       # Update review
@@ -300,7 +300,7 @@ defmodule EarthscannerWeb.ReviewControllerTest do
       {:ok, review} =
         Trips.create_review(regular_user, past_trip, %{
           rating: 4,
-          review_text: "Good trip overall"
+          review_text: "Good trip overall, really enjoyed it!"
         })
 
       %{regular_user: regular_user, past_trip: past_trip, review: review}
@@ -315,7 +315,7 @@ defmodule EarthscannerWeb.ReviewControllerTest do
 
       assert html_response(conn, 200)
       assert conn.resp_body =~ "Edit Review"
-      assert conn.resp_body =~ "Good trip overall"
+      assert conn.resp_body =~ "Good trip overall, really enjoyed it!"
     end
 
     test "redirects when trying to edit someone else's review", %{
@@ -354,7 +354,7 @@ defmodule EarthscannerWeb.ReviewControllerTest do
       {:ok, review} =
         Trips.create_review(regular_user, past_trip, %{
           rating: 4,
-          review_text: "Good trip overall"
+          review_text: "Good trip overall, really enjoyed it!"
         })
 
       %{regular_user: regular_user, past_trip: past_trip, review: review}

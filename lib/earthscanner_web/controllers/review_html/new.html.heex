@@ -1,7 +1,7 @@
 <div class="max-w-4xl mx-auto px-4 py-8">
   <div class="mb-8">
     <h1 class="text-3xl font-bold text-gray-900 mb-2">
-      Write a Review
+      Write Review
     </h1>
     <p class="text-gray-600">
       {@trip.source_city} → {@trip.destination_city}
@@ -45,7 +45,7 @@
                     </svg>
                   <% end %>
                   <!-- Show empty stars for the rest - FIXED -->
-                  <%= for _ <- 1..(5 - rating) do %>
+                  <%= for _ <- Range.new(1, 5 - rating, 1) do %>
                     <svg
                       class="h-5 w-5 text-gray-300 fill-current"
                       xmlns="http://www.w3.org/2000/svg"
@@ -62,8 +62,10 @@
         </div>
 
         <%= if Keyword.has_key?(@changeset.errors, :rating) do %>
-          <% {msg, _opts} = @changeset.errors[:rating] %>
-          <p class="mt-2 text-sm text-red-600">{msg}</p>
+          <% {msg, opts} = @changeset.errors[:rating] %>
+          <p class="mt-2 text-sm text-red-600">
+            {EarthscannerWeb.CoreComponents.translate_error({msg, opts})}
+          </p>
         <% end %>
       </div>
       
@@ -90,8 +92,10 @@
         </div>
 
         <%= if Keyword.has_key?(@changeset.errors, :review_text) do %>
-          <% {msg, _opts} = @changeset.errors[:review_text] %>
-          <p class="mt-2 text-sm text-red-600">{msg}</p>
+          <% {msg, opts} = @changeset.errors[:review_text] %>
+          <p class="mt-2 text-sm text-red-600">
+            {EarthscannerWeb.CoreComponents.translate_error({msg, opts})}
+          </p>
         <% end %>
       </div>
       

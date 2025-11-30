@@ -8,47 +8,52 @@ defmodule EarthscannerWeb.ReviewController do
   alias Earthscanner.Trips
   alias Earthscanner.Trips.Review
 
-  # Require authentication for all actions
-  plug EarthscannerWeb.Plugs.UserAuth, :require_authentication
-
   @doc """
   Shows the review form for a trip.
   EXTRA-01: Only allows review if user has purchased trip and it's in the past.
   """
   def new(conn, %{"trip_id" => trip_id}) do
-    current_user = conn.assigns.current_user
+    current_user = conn.assigns[:current_user]
 
-    case Trips.get_trip(trip_id) do
-      nil ->
-        conn
-        |> put_flash(:error, "Trip not found")
-        |> redirect(to: ~p"/")
+    # This should be handled by the pipeline, but adding defensive check
+    unless current_user do
+      conn
+      |> put_flash(:error, "You must be logged in to access this page.")
+      |> redirect(to: ~p"/login")
+      |> halt()
+    else
+      case Trips.get_trip(trip_id) do
+        nil ->
+          conn
+          |> put_flash(:error, "Trip not found")
+          |> redirect(to: ~p"/")
 
-      trip ->
-        # Check if user can review this trip
-        case Trips.can_review_trip?(current_user, trip) do
-          {:ok, _} ->
-            # Check if review already exists
-            existing_review = Trips.get_review(current_user.id, trip.id)
+        trip ->
+          # Check if user can review this trip
+          case Trips.can_review_trip?(current_user, trip) do
+            {:ok, _} ->
+              # Check if review already exists
+              existing_review = Trips.get_review(current_user.id, trip.id)
 
-            changeset =
-              if existing_review do
-                Trips.change_review(existing_review)
-              else
-                Trips.change_review(%Review{user_id: current_user.id, trip_id: trip.id})
-              end
+              changeset =
+                if existing_review do
+                  Trips.change_review(existing_review)
+                else
+                  Trips.change_review(%Review{user_id: current_user.id, trip_id: trip.id})
+                end
 
-            render(conn, :new,
-              trip: trip,
-              changeset: changeset,
-              existing_review: existing_review
-            )
+              render(conn, :new,
+                trip: trip,
+                changeset: changeset,
+                existing_review: existing_review
+              )
 
-          {:error, reason} ->
-            conn
-            |> put_flash(:error, reason)
-            |> redirect(to: ~p"/trips/#{trip_id}")
-        end
+            {:error, reason} ->
+              conn
+              |> put_flash(:error, reason)
+              |> redirect(to: ~p"/trips/#{trip_id}")
+          end
+      end
     end
   end
 
@@ -94,23 +99,31 @@ defmodule EarthscannerWeb.ReviewController do
   EXTRA-01: Only allows editing own reviews.
   """
   def edit(conn, %{"id" => review_id}) do
-    current_user = conn.assigns.current_user
+    current_user = conn.assigns[:current_user]
 
-    case Trips.get_review!(review_id) do
-      %Review{user_id: user_id} = review when user_id == current_user.id ->
-        changeset = Trips.change_review(review)
-        trip = review.trip
+    # This should be handled by the pipeline, but adding defensive check
+    unless current_user do
+      conn
+      |> put_flash(:error, "You must be logged in to access this page.")
+      |> redirect(to: ~p"/login")
+      |> halt()
+    else
+      case Trips.get_review!(review_id) do
+        %Review{user_id: user_id} = review when user_id == current_user.id ->
+          changeset = Trips.change_review(review)
+          trip = review.trip
 
-        render(conn, :edit,
-          review: review,
-          trip: trip,
-          changeset: changeset
-        )
+          render(conn, :edit,
+            review: review,
+            trip: trip,
+            changeset: changeset
+          )
 
-      _ ->
-        conn
-        |> put_flash(:error, "You can only edit your own reviews")
-        |> redirect(to: ~p"/past-trips")
+        _ ->
+          conn
+          |> put_flash(:error, "You can only edit your own reviews")
+          |> redirect(to: ~p"/past-trips")
+      end
     end
   rescue
     Ecto.NoResultsError ->
