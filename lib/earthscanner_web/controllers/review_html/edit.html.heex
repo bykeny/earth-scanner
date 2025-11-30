@@ -1,11 +1,8 @@
 <div class="max-w-4xl mx-auto px-4 py-8">
   <div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900 mb-2">
-      Edit Review
-    </h1>
-    <p class="text-gray-600">
-      {@trip.source_city} → {@trip.destination_city}
-    </p>
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Edit Review</h1>
+
+    <p class="text-gray-600">{@trip.source_city} → {@trip.destination_city}</p>
   </div>
 
   <div class="bg-white rounded-lg shadow p-6">
@@ -21,7 +18,6 @@
         <label class="block text-sm font-semibold text-gray-900 mb-3">
           Rating <span class="text-red-600">*</span>
         </label>
-
         <div class="flex gap-2">
           <%= for rating <- 1..5 do %>
             <label class="cursor-pointer">
@@ -43,6 +39,7 @@
                       <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
                     </svg>
                   <% end %>
+
                   <%= for _ <- Range.new(1, 5 - rating, 1) do %>
                     <svg
                       class="h-5 w-5 text-gray-300 fill-current"
@@ -53,6 +50,7 @@
                     </svg>
                   <% end %>
                 </div>
+
                 <p class="text-xs text-center mt-1 font-medium">{rating}</p>
               </div>
             </label>
@@ -64,8 +62,7 @@
           <p class="mt-2 text-sm text-red-600">{msg}</p>
         <% end %>
       </div>
-      
-<!-- Review Text Field -->
+      <!-- Review Text Field -->
       <div>
         <label for="review_text" class="block text-sm font-semibold text-gray-900 mb-2">
           Your Review (Optional)
@@ -73,7 +70,6 @@
         <p class="text-xs text-gray-600 mb-2">
           Share your experience (20-500 characters if provided)
         </p>
-
         <textarea
           id="review_text"
           name="review[review_text]"
@@ -81,7 +77,6 @@
           placeholder="Tell us about your trip..."
           class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
         >{Phoenix.HTML.Form.input_value(f, :review_text)}</textarea>
-
         <div class="mt-1 flex justify-between text-xs text-gray-500">
           <span>Min 20 characters if you write a review</span>
           <span id="char-count">0 / 500</span>
@@ -92,8 +87,7 @@
           <p class="mt-2 text-sm text-red-600">{msg}</p>
         <% end %>
       </div>
-      
-<!-- Action Buttons -->
+      <!-- Action Buttons -->
       <div class="flex justify-between pt-4 border-t">
         <.link
           navigate={~p"/trips/#{@trip.id}"}
@@ -101,7 +95,6 @@
         >
           Cancel
         </.link>
-
         <button
           type="submit"
           class="btn btn-primary"
@@ -111,10 +104,10 @@
       </div>
     </.form>
   </div>
-  
-<!-- Original Review Display -->
+  <!-- Original Review Display -->
   <div class="mt-6 bg-gray-50 rounded-lg p-6">
     <h3 class="font-semibold text-gray-900 mb-3">Original Review</h3>
+
     <p class="text-xs text-gray-600 mb-4">
       Posted on {Calendar.strftime(@review.inserted_at, "%B %d, %Y at %I:%M %p")}
     </p>
@@ -131,6 +124,7 @@
             <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         <% end %>
+
         <%= for _ <- 1..(5 - @review.rating) do %>
           <svg
             class="h-4 w-4 text-gray-300 fill-current"

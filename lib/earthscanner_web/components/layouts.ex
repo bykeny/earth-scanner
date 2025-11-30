@@ -32,6 +32,7 @@ defmodule EarthscannerWeb.Layouts do
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
   attr :current_path, :string, default: ""
+  attr :current_user, :any, default: nil
 
   slot :inner_block, required: true
 
@@ -164,6 +165,7 @@ defmodule EarthscannerWeb.Layouts do
           <span class="text-2xl">🌍</span>
           <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
         </div>
+
         <%= if @current_user && @current_user.role == "regular" do %>
           <div class="flex items-center space-x-6 ml-6">
             <.link

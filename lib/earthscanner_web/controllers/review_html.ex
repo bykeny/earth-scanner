@@ -28,6 +28,7 @@ defmodule EarthscannerWeb.ReviewHTML do
           <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
         </svg>
       <% end %>
+
       <%= for _ <- 1..@empty_stars do %>
         <svg
           class="h-5 w-5 text-gray-300 fill-current"
@@ -74,6 +75,7 @@ defmodule EarthscannerWeb.ReviewHTML do
             <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         <% end %>
+
         <%= if @has_half do %>
           <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
             <defs>
@@ -82,12 +84,14 @@ defmodule EarthscannerWeb.ReviewHTML do
                 <stop offset="50%" stop-color="#D1D5DB" />
               </linearGradient>
             </defs>
+
             <path
               fill="url(#half-star)"
               d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"
             />
           </svg>
         <% end %>
+
         <%= for _ <- Range.new(1, @empty_stars, 1) do %>
           <svg
             class="h-5 w-5 text-gray-300 fill-current"
@@ -98,9 +102,7 @@ defmodule EarthscannerWeb.ReviewHTML do
           </svg>
         <% end %>
       </div>
-      <span class="text-sm font-semibold text-gray-700">
-        {Decimal.round(@rating, 1)}
-      </span>
+      <span class="text-sm font-semibold text-gray-700">{Decimal.round(@rating, 1)}</span>
     </div>
     """
   end
@@ -115,9 +117,7 @@ defmodule EarthscannerWeb.ReviewHTML do
       <div class="flex items-start justify-between mb-3">
         <div>
           <div class="flex items-center gap-3 mb-2">
-            <span class="font-semibold text-gray-900">
-              {@review.user.username}
-            </span>
+            <span class="font-semibold text-gray-900">{@review.user.username}</span>
             <div class="flex items-center gap-1">
               <!-- Filled stars for the rating -->
               <%= for _ <- 1..@review.rating do %>
@@ -141,6 +141,7 @@ defmodule EarthscannerWeb.ReviewHTML do
               <% end %>
             </div>
           </div>
+
           <p class="text-xs text-gray-500">
             {Calendar.strftime(@review.inserted_at, @timestamp_format)}
           </p>
@@ -148,9 +149,7 @@ defmodule EarthscannerWeb.ReviewHTML do
       </div>
 
       <%= if @review.review_text do %>
-        <p class="text-gray-700 leading-relaxed">
-          {@review.review_text}
-        </p>
+        <p class="text-gray-700 leading-relaxed">{@review.review_text}</p>
       <% else %>
         <%= if assigns[:show_empty_text] do %>
           <p class="text-sm text-gray-400 italic">No written review</p>

@@ -73,6 +73,9 @@ defmodule EarthscannerWeb.Router do
     get "/reviews/:id/edit", ReviewController, :edit
     put "/reviews/:id", ReviewController, :update
 
+    get "/settings", SettingsController, :show
+    post "/settings/delete", SettingsController, :delete
+
     live "/profile/edit", ProfileLive, :edit
   end
 

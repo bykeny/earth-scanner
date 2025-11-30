@@ -76,7 +76,9 @@
           class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900"
         >
           <option value="" selected={@filters["min_rating"] in [nil, ""]}>All ratings</option>
+
           <option value="4" selected={@filters["min_rating"] == "4"}>4+ stars</option>
+
           <option value="3" selected={@filters["min_rating"] == "3"}>3+ stars</option>
         </select>
       </div>

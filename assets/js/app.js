@@ -182,6 +182,35 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
+  // Account deletion modal
+  const accountModal = document.getElementById('account-delete-modal');
+  const accountOpeners = document.querySelectorAll('[data-open-delete-modal]');
+  const accountClosers = document.querySelectorAll('[data-close-delete-modal]');
+
+  const toggleAccountModal = (open) => {
+    if (!accountModal) return;
+    accountModal.classList.toggle('hidden', !open);
+    accountModal.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.style.overflow = open ? 'hidden' : 'auto';
+  };
+
+  accountOpeners.forEach(btn => btn.addEventListener('click', () => toggleAccountModal(true)));
+  accountClosers.forEach(btn => btn.addEventListener('click', () => toggleAccountModal(false)));
+
+  if (accountModal) {
+    accountModal.addEventListener('click', (event) => {
+      if (event.target === accountModal) {
+        toggleAccountModal(false);
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && accountModal && !accountModal.classList.contains('hidden')) {
+      toggleAccountModal(false);
+    }
+  });
+
   // Price recommendation functionality
   const getRecommendationBtn = document.getElementById('get-recommendation-btn');
   const useRecommendedPriceBtn = document.getElementById('use-recommended-price-btn');

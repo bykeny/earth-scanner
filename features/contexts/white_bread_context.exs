@@ -10,6 +10,7 @@ defmodule WhiteBreadContext do
   import Ecto.Query
 
   import_steps_from AdminCreateTripSteps
+  import_steps_from Steps.AccountDeletionSteps
 
   feature_starting_state fn _state ->
     Hound.start_session()

@@ -3,6 +3,9 @@ defmodule Earthscanner.AccountsTest do
 
   alias Earthscanner.Accounts
   alias Earthscanner.Accounts.User
+  alias Earthscanner.{Repo, SearchHistory}
+  alias Earthscanner.Bookings.Booking
+  alias Earthscanner.Trips.{Review, Trip}
 
   describe "create_user/1" do
     @valid %{
@@ -638,6 +641,63 @@ defmodule Earthscanner.AccountsTest do
 
     test "returns false when trip does not exist", %{admin: admin} do
       refute Accounts.owns_trip?(admin, 999_999)
+    end
+  end
+
+  describe "delete_user/2" do
+    test "removes user data and disassociates admin trips on successful password match" do
+      admin = Earthscanner.AccountsFixtures.admin_fixture(%{password: "AdminDelete123"})
+      user = Earthscanner.AccountsFixtures.user_fixture(%{password: "DeletePass123"})
+
+      booking_trip = Earthscanner.TripsFixtures.trip_fixture()
+
+      booking =
+        Earthscanner.BookingsFixtures.booking_fixture(%{
+          user_id: user.id,
+          trip_id: booking_trip.id
+        })
+
+      {:ok, _search} =
+        SearchHistory.save_search(%{
+          user_id: user.id,
+          source_city: "Tallinn",
+          destination_city: "Berlin",
+          search_date: Date.utc_today(),
+          transportation_mean: "plane"
+        })
+
+      review_trip = Earthscanner.TripsFixtures.trip_fixture()
+
+      {:ok, _review} =
+        %Review{}
+        |> Review.changeset(%{
+          rating: 5,
+          review_text: "Great experience with timely departures and arrivals.",
+          user_id: user.id,
+          trip_id: review_trip.id
+        })
+        |> Repo.insert()
+
+      admin_trip = Earthscanner.TripsFixtures.trip_fixture(%{admin_id: admin.id})
+
+      assert {:ok, :ok} = Accounts.delete_user(user, "DeletePass123")
+      refute Repo.get(User, user.id)
+      refute Repo.get(Booking, booking.id)
+      assert [] == Repo.all(from s in SearchHistory.Search, where: s.user_id == ^user.id)
+      assert [] == Repo.all(from r in Review, where: r.user_id == ^user.id)
+
+      assert {:ok, :ok} = Accounts.delete_user(admin, "AdminDelete123")
+      refute Repo.get(User, admin.id)
+
+      persisted_trip = Repo.get!(Trip, admin_trip.id)
+      assert persisted_trip.admin_id == nil
+    end
+
+    test "rejects deletion with wrong password" do
+      user = Earthscanner.AccountsFixtures.user_fixture(%{password: "DeletePass123"})
+
+      assert {:error, :invalid_credentials} = Accounts.delete_user(user, "WrongPass")
+      assert Repo.get(User, user.id)
     end
   end
 

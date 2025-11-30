@@ -75,6 +75,9 @@
             <.link navigate={~p"/profile/edit"} class="btn btn-primary w-full">
               <span class="hero-pencil-square w-5 h-5 mr-2"></span> Edit Profile
             </.link>
+            <.link navigate={~p"/settings"} class="btn btn-outline w-full">
+              <.icon name="hero-cog-6-tooth" class="w-5 h-5 mr-2" /> Account Settings
+            </.link>
             <%= if @current_user.role == "admin" do %>
               <.link navigate={~p"/admin/trips"} class="btn btn-secondary w-full">
                 <span class="hero-cog-6-tooth w-5 h-5 mr-2"></span> Admin Dashboard

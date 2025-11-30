@@ -228,6 +228,7 @@
       <div class="flex items-center justify-between mb-6">
         <div>
           <h2 class="text-2xl font-bold text-gray-900">Reviews & Ratings</h2>
+
           <%= if @trip.review_count && @trip.review_count > 0 do %>
             <div class="mt-2 flex items-center gap-3">
               <div class="flex items-center gap-2">
@@ -255,6 +256,7 @@
                   <% end %>
                 <% end %>
               </div>
+
               <span class="text-lg font-semibold text-gray-900">
                 {Decimal.round(@trip.average_rating, 1)}
               </span>
@@ -276,8 +278,7 @@
           </.link>
         <% end %>
       </div>
-      
-<!-- Reviews List -->
+      <!-- Reviews List -->
       <%= if @reviews && length(@reviews) > 0 do %>
         <div class="space-y-6">
           <%= for review <- @reviews do %>
@@ -292,6 +293,7 @@
         <div class="text-center py-12 bg-gray-50 rounded-lg">
           <.icon name="hero-chat-bubble-left-right" class="h-12 w-12 mx-auto text-gray-400 mb-3" />
           <h3 class="text-lg font-semibold text-gray-900 mb-2">No reviews yet</h3>
+
           <p class="text-sm text-gray-600 mb-4">Be the first to share your experience!</p>
 
           <%= if @current_user && @current_user.role == "regular" && @has_purchased? && @trip_is_past do %>

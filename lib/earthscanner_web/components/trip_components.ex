@@ -46,6 +46,7 @@ defmodule EarthscannerWeb.TripComponents do
               <%= if @is_purchased do %>
                 <.trip_status_badge status={:booked} />
               <% end %>
+
               <%= if @is_sold_out do %>
                 <.trip_status_badge status={:sold_out} />
               <% end %>
@@ -58,6 +59,7 @@ defmodule EarthscannerWeb.TripComponents do
               <%= if @is_purchased do %>
                 <.trip_status_badge status={:booked} />
               <% end %>
+
               <%= if @is_sold_out do %>
                 <.trip_status_badge status={:sold_out} />
               <% end %>

@@ -67,6 +67,7 @@
             <div class="flex items-center space-x-4">
               <div>
                 <h3 class="text-sm font-medium text-gray-900">Customer Reviews</h3>
+
                 <div class="mt-1 flex items-center">
                   {average_rating_display(@trip.average_rating)}
                   <span class="ml-2 text-sm text-gray-600">
@@ -83,8 +84,8 @@
               <% distribution = rating_distribution(@reviews) %>
               <div class="space-y-1">
                 <%= for rating <- 5..1//-1 do %>
-                  <% count = Map.get(distribution, rating, 0) %>
-                  <% width_pct = rating_bar_width(count, @trip.review_count) %>
+                  <% count = Map.get(distribution, rating, 0) %> <% width_pct =
+                    rating_bar_width(count, @trip.review_count) %>
                   <div class="flex items-center gap-2 text-xs">
                     <!-- Star label -->
                     <div class="flex items-center gap-1 w-16">
@@ -108,9 +109,7 @@
                       <% end %>
                     </div>
                     <!-- Count -->
-                    <span class="w-8 text-right text-gray-600 font-medium">
-                      {count}
-                    </span>
+                    <span class="w-8 text-right text-gray-600 font-medium">{count}</span>
                   </div>
                 <% end %>
               </div>
@@ -235,12 +234,12 @@
         </div>
       </div>
     </div>
-    
-<!-- Reviews Section -->
+    <!-- Reviews Section -->
     <%= if @trip.review_count > 0 do %>
       <div class="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
         <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
           <h2 class="text-xl font-bold text-gray-900">Customer Reviews</h2>
+
           <p class="mt-1 text-sm text-gray-500">
             All reviews for this trip ({@trip.review_count} total)
           </p>

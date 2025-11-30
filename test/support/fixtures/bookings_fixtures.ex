@@ -4,8 +4,6 @@ defmodule Earthscanner.BookingsFixtures do
   entities via the `Earthscanner.Bookings` context.
   """
 
-  alias Earthscanner.Bookings
-
   @doc """
   Generate a booking.
   """
