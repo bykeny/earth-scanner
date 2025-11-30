@@ -5,10 +5,7 @@
         <.icon name="hero-clock" class="h-5 w-5" />
         <span>Past Trips</span>
       </div>
-      <h1 class="mt-3 text-3xl font-bold leading-tight font-['Inter',_'SF_Pro_Display',_sans-serif]">
-        Your journey log
-      </h1>
-      <p class="mt-3 max-w-2xl text-sm text-sky-50"></p>
+      <h1 class="mt-3 text-3xl font-bold leading-tight">Your journey log</h1>
     </div>
   </div>
 
@@ -25,10 +22,9 @@
         </div>
         <.link
           navigate={~p"/search"}
-          class="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition hover:-translate-y-0.5 hover:shadow-xl"
+          class="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg"
         >
-          Find a new trip
-          <.icon name="hero-arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
+          Find a new trip <.icon name="hero-arrow-right" class="h-4 w-4" />
         </.link>
       </div>
 
@@ -39,18 +35,18 @@
           </div>
           <h2 class="text-xl font-semibold text-slate-900">No past trips yet</h2>
           <p class="mt-2 max-w-md text-sm text-slate-600">
-            Once you complete a journey, it will appear here with all the details. Until then, explore new destinations.
+            Once you complete a journey, it will appear here with all the details.
           </p>
         </div>
       <% else %>
         <div class="grid grid-cols-1 gap-6 px-6 py-8 md:grid-cols-2">
           <%= for booking <- @past_bookings do %>
-            <div class="group overflow-hidden rounded-xl border border-slate-100 bg-white/90 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
+            <div class="group overflow-hidden rounded-xl border border-slate-100 bg-white/90 shadow-sm">
               <div class="relative h-44 w-full overflow-hidden bg-slate-100">
                 <img
                   src={booking.trip.picture || "/images/placeholder.png"}
                   alt={"#{booking.trip.source_city} to #{booking.trip.destination_city}"}
-                  class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  class="h-full w-full object-cover"
                 />
                 <div class="absolute left-4 top-4 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 shadow-sm">
                   Completed
@@ -87,16 +83,17 @@
                   </div>
                 </div>
 
-                <div class="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">
-                  <div class="flex items-center gap-2">
-                    <.icon name="hero-ticket" class="h-4 w-4 text-slate-500" />
-                    <span>
-                      Booked on {booking.purchased_at |> Calendar.strftime("%b %d, %Y")}
-                    </span>
-                  </div>
+                <div class="mt-4 flex items-center gap-3">
+                  <.link
+                    navigate={~p"/trips/#{booking.trip.id}/reviews/new"}
+                    class="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+                  >
+                    <.icon name="hero-star" class="h-4 w-4" /> Write Review
+                  </.link>
+
                   <.link
                     navigate={~p"/trips/#{booking.trip.id}"}
-                    class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
+                    class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
                   >
                     View details <.icon name="hero-arrow-right" class="h-4 w-4" />
                   </.link>

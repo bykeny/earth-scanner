@@ -16,9 +16,12 @@ defmodule Earthscanner.Trips.Trip do
     field :co2_pollution, :decimal
     field :trip_dates, {:array, :date}
     field :available_tickets, :integer
+    field :average_rating, :decimal
+    field :review_count, :integer, default: 0
 
     belongs_to :admin, Earthscanner.Accounts.User, foreign_key: :admin_id
     has_many :bookings, Earthscanner.Bookings.Booking
+    has_many :reviews, Earthscanner.Trips.Review
 
     timestamps()
   end

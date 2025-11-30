@@ -3,7 +3,7 @@ defmodule Earthscanner.Accounts.User do
   import Ecto.Changeset
   alias Pbkdf2
 
-  @derive {Jason.Encoder, except: [:password, :password_hash, :__meta__, :bookings]}
+  @derive {Jason.Encoder, except: [:password, :password_hash, :__meta__, :bookings, :reviews]}
 
   schema "users" do
     field :username, :string
@@ -19,6 +19,7 @@ defmodule Earthscanner.Accounts.User do
     field :role, :string, default: "regular"
 
     has_many :bookings, Earthscanner.Bookings.Booking
+    has_many :reviews, Earthscanner.Trips.Review
 
     timestamps()
   end

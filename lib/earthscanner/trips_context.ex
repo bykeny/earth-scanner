@@ -6,6 +6,248 @@ defmodule Earthscanner.Trips do
   import Ecto.Query, warn: false
   alias Earthscanner.Repo
   alias Earthscanner.Trips.Trip
+  alias Earthscanner.Trips.Review
+  alias Earthscanner.Bookings
+
+  # Replace the create_review/3 function in lib/earthscanner/trips.ex
+
+  @doc """
+  Creates or updates a review for a trip.
+
+  User Story: EXTRA-01
+  Validates that:
+  - User has purchased the trip
+  - Trip departure date is in the past
+  - Rating is between 1-5
+  - Review text is 20-500 characters if provided
+
+  ## Examples
+
+      iex> create_review(user, trip, %{rating: 5, review_text: "Great trip!"})
+      {:ok, %Review{}}
+
+      iex> create_review(user, trip, %{rating: 6})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def create_review(user, trip, attrs) do
+    # Check if user can review this trip
+    case can_review_trip?(user, trip) do
+      {:ok, _} ->
+        # Check if review already exists
+        case get_review(user.id, trip.id) do
+          nil ->
+            # Create new review - merge user_id and trip_id with attrs
+            review_attrs =
+              attrs
+              # Convert all keys to strings
+              |> Map.new(fn {k, v} -> {to_string(k), v} end)
+              |> Map.put("user_id", user.id)
+              |> Map.put("trip_id", trip.id)
+
+            result =
+              %Review{}
+              |> Review.changeset(review_attrs)
+              |> Repo.insert()
+
+            case result do
+              {:ok, review} ->
+                update_trip_rating(trip.id)
+                {:ok, Repo.preload(review, [:user, :trip])}
+
+              error ->
+                error
+            end
+
+          existing_review ->
+            # Update existing review - only pass the attrs, not user_id/trip_id
+            review_attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+
+            result =
+              existing_review
+              |> Review.changeset(review_attrs)
+              |> Repo.update()
+
+            case result do
+              {:ok, review} ->
+                update_trip_rating(trip.id)
+                {:ok, Repo.preload(review, [:user, :trip])}
+
+              error ->
+                error
+            end
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Gets a review for a user and trip combination.
+
+  ## Examples
+
+      iex> get_review(123, 456)
+      %Review{}
+
+      iex> get_review(123, 456)
+      nil
+
+  """
+  def get_review(user_id, trip_id) do
+    Review
+    |> where([r], r.user_id == ^user_id and r.trip_id == ^trip_id)
+    |> Repo.one()
+    |> case do
+      nil -> nil
+      review -> Repo.preload(review, [:user, :trip])
+    end
+  end
+
+  @doc """
+  Gets a single review by ID.
+
+  ## Examples
+
+      iex> get_review!(123)
+      %Review{}
+
+      iex> get_review!(999)
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_review!(id) do
+    Review
+    |> Repo.get!(id)
+    |> Repo.preload([:user, :trip])
+  end
+
+  @doc """
+  Checks if a user can review a trip.
+
+  Requirements (EXTRA-01):
+  - User must have purchased a ticket for the trip
+  - Trip departure date must be in the past
+
+  ## Examples
+
+      iex> can_review_trip?(user, trip)
+      {:ok, :can_review}
+
+      iex> can_review_trip?(user, trip)
+      {:error, "You have not purchased this trip"}
+
+  """
+  def can_review_trip?(user, trip) do
+    cond do
+      !Bookings.has_purchased_ticket?(user.id, trip.id) ->
+        {:error, "You have not purchased this trip"}
+
+      !trip_is_past?(trip) ->
+        {:error, "You can only review trips that have already departed"}
+
+      true ->
+        {:ok, :can_review}
+    end
+  end
+
+  @doc """
+  Checks if a trip's departure date is in the past.
+  """
+  def trip_is_past?(%Trip{departure_time: departure_time}) do
+    DateTime.compare(departure_time, DateTime.utc_now()) == :lt
+  end
+
+  @doc """
+  Lists all reviews for a trip, sorted by most recent first.
+
+  User Story: EXTRA-02 (View Ratings and Reviews)
+
+  ## Examples
+
+      iex> list_reviews_for_trip(123)
+      [%Review{}, ...]
+
+  """
+  def list_reviews_for_trip(trip_id) do
+    Review
+    |> where([r], r.trip_id == ^trip_id)
+    |> order_by([r], desc: r.inserted_at)
+    |> preload(:user)
+    |> Repo.all()
+  end
+
+  @doc """
+  Recalculates and updates the average rating and review count for a trip.
+
+  User Story: EXTRA-01
+  This is called automatically after creating or updating a review.
+
+  ## Examples
+
+      iex> update_trip_rating(123)
+      {:ok, %Trip{}}
+
+  """
+  def update_trip_rating(trip_id) do
+    # Calculate average rating and count from reviews
+    result =
+      Review
+      |> where([r], r.trip_id == ^trip_id)
+      |> select([r], %{
+        avg_rating: avg(r.rating),
+        count: count(r.id)
+      })
+      |> Repo.one()
+
+    trip = get_trip!(trip_id)
+
+    case result do
+      %{avg_rating: nil, count: 0} ->
+        # No reviews, set to nil
+        trip
+        |> Ecto.Changeset.change(%{average_rating: nil, review_count: 0})
+        |> Repo.update()
+
+      %{avg_rating: %Decimal{} = avg, count: count} ->
+        # PostgreSQL avg() returns Decimal - just round it
+        avg_rating = Decimal.round(avg, 2)
+
+        trip
+        |> Ecto.Changeset.change(%{average_rating: avg_rating, review_count: count})
+        |> Repo.update()
+
+      %{avg_rating: avg, count: count} when is_float(avg) ->
+        # In case it returns float (SQLite or other DB)
+        avg_rating = Decimal.from_float(avg) |> Decimal.round(2)
+
+        trip
+        |> Ecto.Changeset.change(%{average_rating: avg_rating, review_count: count})
+        |> Repo.update()
+
+      %{avg_rating: avg, count: count} when is_integer(avg) ->
+        # In case it returns integer
+        avg_rating = Decimal.new(avg)
+
+        trip
+        |> Ecto.Changeset.change(%{average_rating: avg_rating, review_count: count})
+        |> Repo.update()
+    end
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking review changes.
+
+  ## Examples
+
+      iex> change_review(review)
+      %Ecto.Changeset{data: %Review{}}
+
+  """
+  def change_review(%Review{} = review, attrs \\ %{}) do
+    Review.changeset(review, attrs)
+  end
 
   @doc """
   Returns the list of trips.

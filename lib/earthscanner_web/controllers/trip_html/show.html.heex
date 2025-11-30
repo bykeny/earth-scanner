@@ -223,6 +223,127 @@
         </div>
       </div>
     </div>
+
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Reviews & Ratings</h2>
+          <%= if @trip.review_count && @trip.review_count > 0 do %>
+            <div class="mt-2 flex items-center gap-3">
+              <div class="flex items-center gap-2">
+                <%= if @trip.average_rating do %>
+                  <% rating_floor = Decimal.to_float(@trip.average_rating) |> floor() %>
+                  <!-- Filled stars -->
+                  <%= for _ <- 1..rating_floor do %>
+                    <svg
+                      class="h-5 w-5 text-yellow-400 fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                    </svg>
+                  <% end %>
+                  <!-- Empty stars -->
+                  <%= for _ <- 1..(5 - rating_floor) do %>
+                    <svg
+                      class="h-5 w-5 text-gray-300 fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                    </svg>
+                  <% end %>
+                <% end %>
+              </div>
+              <span class="text-lg font-semibold text-gray-900">
+                {Decimal.round(@trip.average_rating, 1)}
+              </span>
+              <span class="text-sm text-gray-600">
+                ({@trip.review_count} {if @trip.review_count == 1, do: "review", else: "reviews"})
+              </span>
+            </div>
+          <% else %>
+            <p class="mt-2 text-sm text-gray-600">No reviews yet</p>
+          <% end %>
+        </div>
+
+        <%= if @current_user && @current_user.role == "regular" && @user_review do %>
+          <.link
+            navigate={~p"/reviews/#{@user_review.id}/edit"}
+            class="inline-flex items-center gap-2 rounded-lg bg-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-200"
+          >
+            <.icon name="hero-pencil" class="h-4 w-4" /> Edit Your Review
+          </.link>
+        <% end %>
+      </div>
+      
+<!-- Reviews List -->
+      <%= if @reviews && length(@reviews) > 0 do %>
+        <div class="space-y-6">
+          <%= for review <- @reviews do %>
+            <div class="border-t border-gray-200 pt-6 first:border-t-0 first:pt-0">
+              <div class="flex items-start justify-between mb-3">
+                <div>
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="font-semibold text-gray-900">
+                      {review.user.username}
+                    </span>
+                    <div class="flex items-center gap-1">
+                      <!-- Filled stars for the rating -->
+                      <%= for _ <- 1..review.rating do %>
+                        <svg
+                          class="h-4 w-4 text-yellow-400 fill-current"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                        </svg>
+                      <% end %>
+                      <!-- Empty stars for remaining -->
+                      <%= for _ <- 1..(5 - review.rating) do %>
+                        <svg
+                          class="h-4 w-4 text-gray-300 fill-current"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                        </svg>
+                      <% end %>
+                    </div>
+                  </div>
+                  <p class="text-xs text-gray-500">
+                    {Calendar.strftime(review.inserted_at, "%B %d, %Y")}
+                  </p>
+                </div>
+              </div>
+
+              <%= if review.review_text do %>
+                <p class="text-gray-700 leading-relaxed">
+                  {review.review_text}
+                </p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-12 bg-gray-50 rounded-lg">
+          <.icon name="hero-chat-bubble-left-right" class="h-12 w-12 mx-auto text-gray-400 mb-3" />
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">No reviews yet</h3>
+          <p class="text-sm text-gray-600 mb-4">Be the first to share your experience!</p>
+
+          <%= if @current_user && @current_user.role == "regular" && @has_purchased? && @trip_is_past do %>
+            <.link
+              navigate={~p"/trips/#{@trip.id}/reviews/new"}
+              class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              <.icon name="hero-star" class="h-4 w-4" /> Write a Review
+            </.link>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <!-- END Reviews Section -->
+
     <!-- Recommended Trips Section (FR-20) -->
     <%= if @current_user && @current_user.role == "regular" do %>
       <div class="bg-white rounded-lg shadow p-6">

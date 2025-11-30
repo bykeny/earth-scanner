@@ -1,0 +1,156 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">
+      Write a Review
+    </h1>
+    <p class="text-gray-600">
+      {@trip.source_city} → {@trip.destination_city}
+    </p>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <.form
+      :let={f}
+      for={@changeset}
+      action={~p"/trips/#{@trip.id}/reviews"}
+      method="post"
+      class="space-y-6"
+    >
+      <!-- Rating Field -->
+      <div>
+        <label class="block text-sm font-semibold text-gray-900 mb-3">
+          Rating <span class="text-red-600">*</span>
+        </label>
+
+        <div class="flex gap-2">
+          <%= for rating <- 1..5 do %>
+            <label class="cursor-pointer">
+              <input
+                type="radio"
+                name="review[rating]"
+                value={rating}
+                checked={Phoenix.HTML.Form.input_value(f, :rating) == rating}
+                class="sr-only peer"
+              />
+              <div class="p-3 border-2 rounded-lg peer-checked:border-indigo-600 peer-checked:bg-indigo-50 hover:border-indigo-400 transition">
+                <div class="flex gap-1">
+                  <!-- Only show filled stars up to this rating - FIXED -->
+                  <%= for _ <- 1..rating do %>
+                    <svg
+                      class="h-5 w-5 text-yellow-400 fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                    </svg>
+                  <% end %>
+                  <!-- Show empty stars for the rest - FIXED -->
+                  <%= for _ <- 1..(5 - rating) do %>
+                    <svg
+                      class="h-5 w-5 text-gray-300 fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                    </svg>
+                  <% end %>
+                </div>
+                <p class="text-xs text-center mt-1 font-medium">{rating}</p>
+              </div>
+            </label>
+          <% end %>
+        </div>
+
+        <%= if Keyword.has_key?(@changeset.errors, :rating) do %>
+          <% {msg, _opts} = @changeset.errors[:rating] %>
+          <p class="mt-2 text-sm text-red-600">{msg}</p>
+        <% end %>
+      </div>
+      
+<!-- Review Text Field -->
+      <div>
+        <label for="review_text" class="block text-sm font-semibold text-gray-900 mb-2">
+          Your Review (Optional)
+        </label>
+        <p class="text-xs text-gray-600 mb-2">
+          Share your experience (20-500 characters if provided)
+        </p>
+
+        <textarea
+          id="review_text"
+          name="review[review_text]"
+          rows="4"
+          placeholder="Tell us about your trip..."
+          class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+        >{Phoenix.HTML.Form.input_value(f, :review_text)}</textarea>
+
+        <div class="mt-1 flex justify-between text-xs text-gray-500">
+          <span>Min 20 characters if you write a review</span>
+          <span id="char-count">0 / 500</span>
+        </div>
+
+        <%= if Keyword.has_key?(@changeset.errors, :review_text) do %>
+          <% {msg, _opts} = @changeset.errors[:review_text] %>
+          <p class="mt-2 text-sm text-red-600">{msg}</p>
+        <% end %>
+      </div>
+      
+<!-- Action Buttons -->
+      <div class="flex justify-between pt-4 border-t">
+        <.link
+          navigate={~p"/trips/#{@trip.id}"}
+          class="btn btn-outline"
+        >
+          Cancel
+        </.link>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+        >
+          {if @existing_review, do: "Update Review", else: "Submit Review"}
+        </button>
+      </div>
+    </.form>
+  </div>
+  
+<!-- Trip Info -->
+  <div class="mt-6 bg-gray-50 rounded-lg p-4">
+    <h3 class="font-semibold text-gray-900 mb-3">Trip Details</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+      <div>
+        <p class="text-gray-600">Transport</p>
+        <p class="font-medium capitalize">{@trip.transportation_mean}</p>
+      </div>
+      <div>
+        <p class="text-gray-600">Date</p>
+        <p class="font-medium">{Calendar.strftime(@trip.departure_time, "%b %d, %Y")}</p>
+      </div>
+      <div>
+        <p class="text-gray-600">Duration</p>
+        <p class="font-medium">
+          {div(@trip.duration_minutes, 60)}h {rem(@trip.duration_minutes, 60)}m
+        </p>
+      </div>
+      <div>
+        <p class="text-gray-600">Price</p>
+        <p class="font-medium">€{@trip.price}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const textarea = document.getElementById('review_text');
+  const charCount = document.getElementById('char-count');
+
+  if (textarea && charCount) {
+    function updateCount() {
+      const length = textarea.value.length;
+      charCount.textContent = length + ' / 500';
+      charCount.classList.toggle('text-red-600', length > 500);
+    }
+    textarea.addEventListener('input', updateCount);
+    updateCount();
+  }
+</script>

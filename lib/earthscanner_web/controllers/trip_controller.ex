@@ -12,27 +12,34 @@ defmodule EarthscannerWeb.TripController do
     case Trips.get_trip(id) do
       nil ->
         conn
-        |> put_flash(:error, "Trip not found.")
+        |> put_flash(:error, "Trip not found")
         |> redirect(to: ~p"/")
 
       trip ->
         current_user = conn.assigns[:current_user]
+        sold_out? = Earthscanner.Trips.Trip.sold_out?(trip)
 
-        # Check if trip is sold out
-        sold_out? = trip.available_tickets <= 0
-
-        # Check user permissions for edit/delete buttons
-        can_edit? =
-          current_user && current_user.role == "admin" && trip.admin_id == current_user.id
-
-        # Check if user can purchase (logged in, regular user, tickets available)
-        can_purchase? = current_user && current_user.role == "regular" && !sold_out?
-
-        # Check if user has already purchased this trip
+        # Check if user has purchased this trip
         has_purchased? =
-          current_user && Bookings.has_purchased_ticket?(current_user.id, trip.id)
+          if current_user && current_user.role == "regular" do
+            Earthscanner.Bookings.has_purchased_ticket?(current_user.id, trip.id)
+          else
+            false
+          end
 
-        # Get recommendations for regular users
+        # Check if current user can edit/delete this trip
+        can_edit? =
+          if current_user && current_user.role == "admin" do
+            trip.admin_id == current_user.id
+          else
+            false
+          end
+
+        # Check if user can purchase (not admin, not already purchased, not sold out)
+        can_purchase? =
+          current_user && current_user.role == "regular" && !has_purchased? && !sold_out?
+
+        # Get recommendations (FR-20) - only for regular users
         recommendations =
           if current_user && current_user.role == "regular" do
             Trips.get_recommended_trips(trip.id)
@@ -40,13 +47,30 @@ defmodule EarthscannerWeb.TripController do
             []
           end
 
+        # EXTRA-01, EXTRA-02: Load reviews for the trip
+        reviews = Trips.list_reviews_for_trip(trip.id)
+
+        # Check if current user has reviewed this trip
+        user_review =
+          if current_user do
+            Trips.get_review(current_user.id, trip.id)
+          else
+            nil
+          end
+
+        # Check if trip is in the past (for review eligibility)
+        trip_is_past = Trips.trip_is_past?(trip)
+
         render(conn, :show,
           trip: trip,
           sold_out?: sold_out?,
-          can_edit?: can_edit?,
-          can_purchase?: can_purchase? && !has_purchased?,
           has_purchased?: has_purchased?,
-          recommendations: recommendations
+          can_edit?: can_edit?,
+          can_purchase?: can_purchase?,
+          recommendations: recommendations,
+          reviews: reviews,
+          user_review: user_review,
+          trip_is_past: trip_is_past
         )
     end
   end
