@@ -11,6 +11,7 @@ defmodule WhiteBreadContext do
 
   import_steps_from AdminCreateTripSteps
   import_steps_from Steps.AccountDeletionSteps
+  import_steps_from AdminViewReviewsSteps
 
   feature_starting_state fn _state ->
     Hound.start_session()
