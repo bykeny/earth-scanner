@@ -3,7 +3,8 @@ defmodule Earthscanner.Accounts.User do
   import Ecto.Changeset
   alias Pbkdf2
 
-  @derive {Jason.Encoder, except: [:password, :password_hash, :__meta__, :bookings, :reviews]}
+  @derive {Jason.Encoder,
+           except: [:password, :password_hash, :__meta__, :bookings, :reviews, :notifications]}
 
   schema "users" do
     field :username, :string
@@ -20,6 +21,7 @@ defmodule Earthscanner.Accounts.User do
 
     has_many :bookings, Earthscanner.Bookings.Booking
     has_many :reviews, Earthscanner.Trips.Review
+    has_many :notifications, Earthscanner.Notifications.Notification
 
     timestamps()
   end

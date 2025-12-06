@@ -16,6 +16,7 @@ if Mix.env() != :test do
   alias Earthscanner.Repo
   alias Earthscanner.Accounts
   alias Earthscanner.Trips
+  alias Earthscanner.Notifications
 
   # Create admin user
   admin =
@@ -142,6 +143,69 @@ if Mix.env() != :test do
       )
     end
   end)
+
+  # Create sample notifications for the traveler user
+  IO.puts("\nCreating sample notifications...")
+
+  # Get the traveler user
+  traveler = Repo.get_by(Earthscanner.Accounts.User, username: "traveler")
+
+  if traveler do
+    sample_notifications = [
+      %{
+        user_id: traveler.id,
+        message: "Your booking for Paris to London trip has been confirmed",
+        notification_type: "booking",
+        read: false,
+        inserted_at: DateTime.utc_now() |> DateTime.add(-7200, :second)
+      },
+      %{
+        user_id: traveler.id,
+        message: "Trip to Rome has been updated. Departure time changed to 10:00 AM",
+        notification_type: "trip_update",
+        read: false,
+        inserted_at: DateTime.utc_now() |> DateTime.add(-18000, :second)
+      },
+      %{
+        user_id: traveler.id,
+        message: "Trip to Berlin scheduled for Dec 15 has been cancelled",
+        notification_type: "trip_cancelled",
+        read: false,
+        inserted_at: DateTime.utc_now() |> DateTime.add(-86400, :second)
+      },
+      %{
+        user_id: traveler.id,
+        message: "New eco-friendly train routes available to Amsterdam",
+        notification_type: "system",
+        read: true,
+        inserted_at: DateTime.utc_now() |> DateTime.add(-172_800, :second)
+      },
+      %{
+        user_id: traveler.id,
+        message: "Your trip to Barcelona starts in 3 days. Get ready!",
+        notification_type: "trip_update",
+        read: true,
+        inserted_at: DateTime.utc_now() |> DateTime.add(-259_200, :second)
+      },
+      %{
+        user_id: traveler.id,
+        message: "Welcome to EarthScanner! Start exploring amazing trips",
+        notification_type: "system",
+        read: true,
+        inserted_at: DateTime.utc_now() |> DateTime.add(-604_800, :second)
+      }
+    ]
+
+    Enum.each(sample_notifications, fn notif_attrs ->
+      case Notifications.create_notification(notif_attrs) do
+        {:ok, notification} ->
+          IO.puts("Created notification: #{String.slice(notification.message, 0..50)}...")
+
+        {:error, changeset} ->
+          IO.puts("Failed to create notification: #{inspect(changeset.errors)}")
+      end
+    end)
+  end
 
   IO.puts("\nDatabase seeded successfully!")
   IO.puts("Login credentials:")

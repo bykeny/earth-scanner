@@ -9,6 +9,7 @@ defmodule EarthscannerWeb.Router do
     plug :protect_from_forgery
     plug :put_secure_browser_headers
     plug EarthscannerWeb.Plugs.UserAuth
+    plug EarthscannerWeb.Plugs.LoadNotifications
   end
 
   pipeline :require_admin do
@@ -77,6 +78,15 @@ defmodule EarthscannerWeb.Router do
     post "/settings/delete", SettingsController, :delete
 
     live "/profile/edit", ProfileLive, :edit
+    live "/notifications", NotificationDropdownLive, :index
+  end
+
+  # API routes for notifications
+  scope "/api", EarthscannerWeb do
+    pipe_through [:browser, :require_authentication]
+
+    post "/notifications/:id/mark-read", NotificationController, :mark_read
+    post "/notifications/mark-all-read", NotificationController, :mark_all_read
   end
 
   scope "/bookings", EarthscannerWeb do

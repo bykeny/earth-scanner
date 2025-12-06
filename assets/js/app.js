@@ -46,6 +46,20 @@ liveSocket.connect()
 // >> liveSocket.disableLatencySim()
 window.liveSocket = liveSocket
 
+// Listen for badge update events from LiveView
+window.addEventListener("phx:update-badge", (event) => {
+  const badge = document.getElementById('notification-badge');
+  if (!badge) return;
+  
+  const count = event.detail.count;
+  if (count > 0) {
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.style.display = 'flex';
+  } else {
+    badge.style.display = 'none';
+  }
+});
+
 // The lines below enable quality of life phoenix_live_reload
 // development features:
 //
@@ -118,6 +132,48 @@ function handleOutsideClick(event) {
     }
   }
 }
+
+// Notification Dropdown Functions
+window.toggleNotificationDropdown = function() {
+  const dropdown = document.getElementById('notification-dropdown');
+  if (!dropdown) return;
+
+  const isHidden = dropdown.classList.contains('hidden');
+  
+  if (isHidden) {
+    dropdown.classList.remove('hidden');
+    
+    // Close dropdown when clicking outside
+    setTimeout(() => {
+      document.addEventListener('click', handleNotificationOutsideClick);
+    }, 0);
+  } else {
+    dropdown.classList.add('hidden');
+    document.removeEventListener('click', handleNotificationOutsideClick);
+  }
+};
+
+function handleNotificationOutsideClick(event) {
+  const dropdown = document.getElementById('notification-dropdown');
+  const bellButton = document.getElementById('notification-bell-button');
+  const notificationContainer = dropdown?.closest('.notification-container');
+  
+  if (dropdown && bellButton && notificationContainer) {
+    const isClickInside = notificationContainer.contains(event.target);
+    if (!isClickInside) {
+      dropdown.classList.add('hidden');
+      document.removeEventListener('click', handleNotificationOutsideClick);
+    }
+  }
+}
+
+window.closeNotificationDropdown = function() {
+  const dropdown = document.getElementById('notification-dropdown');
+  if (dropdown) {
+    dropdown.classList.add('hidden');
+    document.removeEventListener('click', handleNotificationOutsideClick);
+  }
+};
 
 // Delete Modal Functions
 let currentTripId = null;
@@ -208,6 +264,80 @@ document.addEventListener('DOMContentLoaded', function() {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && accountModal && !accountModal.classList.contains('hidden')) {
       toggleAccountModal(false);
+    }
+  });
+
+  // Notification badge update functionality
+  window.updateNotificationBadge = function(count) {
+    const badge = document.getElementById('notification-badge');
+    if (!badge) return;
+
+    if (count > 0) {
+      badge.textContent = count > 99 ? '99+' : count;
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  };
+
+  // Notification dropdown event handlers
+  const markAllReadBtn = document.getElementById('mark-all-read-btn');
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener('click', function() {
+      // Make AJAX request to mark all as read
+      fetch('/api/notifications/mark-all-read', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Update UI - reload page or update via JavaScript
+          window.location.reload();
+        }
+      })
+      .catch(error => {
+        console.error('Error marking all as read:', error);
+      });
+    });
+  }
+
+  // Individual mark as read buttons
+  document.addEventListener('click', function(event) {
+    if (event.target.classList.contains('mark-read-btn')) {
+      const notificationId = event.target.getAttribute('data-notification-id');
+      
+      // Make AJAX request to mark as read
+      fetch(`/api/notifications/${notificationId}/mark-read`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Update UI - reload page or update via JavaScript
+          window.location.reload();
+        }
+      })
+      .catch(error => {
+        console.error('Error marking notification as read:', error);
+      });
+    }
+  });
+
+  // Close notification dropdown on Escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      const dropdown = document.getElementById('notification-dropdown');
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        closeNotificationDropdown();
+      }
     }
   });
 
