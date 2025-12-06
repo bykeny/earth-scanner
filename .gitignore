@@ -35,3 +35,6 @@ earthscanner-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Ignore uploaded images
+/priv/static/uploads/
+/priv/static/uploads/trips/

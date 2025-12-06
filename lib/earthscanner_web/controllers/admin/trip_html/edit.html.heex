@@ -230,25 +230,6 @@
 
     <div style="margin-bottom: 1rem;">
       <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
-        Trip Dates (YYYY-MM-DD, comma-separated) *
-      </label>
-      <input
-        type="text"
-        name="trip[trip_dates]"
-        placeholder="2025-01-15, 2025-01-22, 2025-01-29"
-        required
-        value={@trip.trip_dates |> Enum.map(&Date.to_iso8601/1) |> Enum.join(", ")}
-        style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"
-      />
-      <%= if @changeset.errors[:trip_dates] do %>
-        <p style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem;">
-          {translate_error(@changeset.errors[:trip_dates])}
-        </p>
-      <% end %>
-    </div>
-
-    <div style="margin-bottom: 1rem;">
-      <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
         Available Tickets *
       </label>
       <input

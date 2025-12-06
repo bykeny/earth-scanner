@@ -226,28 +226,28 @@ defmodule Earthscanner.TripsTest do
       assert "must be after departure time" in errors_on(changeset).arrival_time
     end
 
-    test "create_trip/1 with empty trip_dates returns error changeset" do
-      admin = admin_fixture()
-
-      departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
-      arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
-
-      invalid_attrs = %{
-        transportation_mean: "plane",
-        source_city: "Madrid",
-        destination_city: "Paris",
-        departure_time: departure,
-        arrival_time: arrival,
-        price: Decimal.new("150.00"),
-        co2_pollution: Decimal.new("200.00"),
-        trip_dates: [],
-        available_tickets: 100,
-        admin_id: admin.id
-      }
-
-      assert {:error, %Ecto.Changeset{} = changeset} = Trips.create_trip(invalid_attrs)
-      assert "must include at least one date" in errors_on(changeset).trip_dates
-    end
+    # test "create_trip/1 with empty trip_dates returns error changeset" do
+    #   admin = admin_fixture()
+    #
+    #   departure = DateTime.utc_now() |> DateTime.add(24, :hour) |> DateTime.truncate(:second)
+    #   arrival = DateTime.add(departure, 2, :hour) |> DateTime.truncate(:second)
+    #
+    #   invalid_attrs = %{
+    #     transportation_mean: "plane",
+    #     source_city: "Madrid",
+    #     destination_city: "Paris",
+    #     departure_time: departure,
+    #     arrival_time: arrival,
+    #     price: Decimal.new("150.00"),
+    #     co2_pollution: Decimal.new("200.00"),
+    #     trip_dates: [],
+    #     available_tickets: 100,
+    #     admin_id: admin.id
+    #   }
+    #
+    #   assert {:error, %Ecto.Changeset{} = changeset} = Trips.create_trip(invalid_attrs)
+    #   assert "must include at least one date" in errors_on(changeset).trip_dates
+    # end
 
     test "create_trip/1 automatically calculates duration_minutes" do
       admin = admin_fixture()

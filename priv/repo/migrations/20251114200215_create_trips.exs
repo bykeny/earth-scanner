@@ -12,7 +12,6 @@ defmodule Earthscanner.Repo.Migrations.CreateTrips do
       add :duration_minutes, :integer, null: false
       add :price, :decimal, precision: 10, scale: 2, null: false
       add :co2_pollution, :decimal, precision: 10, scale: 2, null: false
-      add :trip_dates, {:array, :date}, null: false, default: []
       add :available_tickets, :integer, null: false
       add :admin_id, references(:users, on_delete: :nothing), null: false
 

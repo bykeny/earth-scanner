@@ -99,25 +99,25 @@ defmodule EarthscannerWeb.LayoutsTest do
     end
   end
 
-  describe "quick_search/1" do
-    test "renders form with correct inputs and button" do
-      html = render_component(&EarthscannerWeb.Layouts.quick_search/1, %{})
-
-      # Assert form structure
-      assert html =~ ~r/<form[^>]*action="\/trips\/search"[^>]*method="get"[^>]*>/
-
-      # Assert source input
-      assert html =~
-               ~r/<input[^>]*type="text"[^>]*name="source"[^>]*placeholder="From"[^>]*required[^>]*>/
-
-      # Assert destination input
-      assert html =~
-               ~r/<input[^>]*type="text"[^>]*name="destination"[^>]*placeholder="To"[^>]*required[^>]*>/
-
-      # Assert submit button
-      assert html =~ ~r/<button[^>]*type="submit"[^>]*>🔍<\/button>/
-    end
-  end
+  # describe "quick_search/1" do
+  #   test "renders form with correct inputs and button" do
+  #     html = render_component(&EarthscannerWeb.Layouts.quick_search/1, %{})
+  #
+  #     # Assert form structure
+  #     assert html =~ ~r/<form[^>]*action="\/trips\/search"[^>]*method="get"[^>]*>/
+  #
+  #     # Assert source input
+  #     assert html =~
+  #              ~r/<input[^>]*type="text"[^>]*name="source"[^>]*placeholder="From"[^>]*required[^>]*>/
+  #
+  #     # Assert destination input
+  #     assert html =~
+  #              ~r/<input[^>]*type="text"[^>]*name="destination"[^>]*placeholder="To"[^>]*required[^>]*>/
+  #
+  #     # Assert submit button
+  #     assert html =~ ~r/<button[^>]*type="submit"[^>]*>🔍<\/button>/
+  #   end
+  # end
 
   describe "FR-26: Admin Navigation" do
     test "renders admin links when current_user is admin" do

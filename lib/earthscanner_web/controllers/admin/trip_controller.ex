@@ -52,11 +52,8 @@ defmodule EarthscannerWeb.Admin.TripController do
     # Handle image upload
     trip_params_with_picture = handle_picture_upload(trip_params)
 
-    # Parse trip_dates if it's a comma-separated string
-    trip_params_with_dates = parse_trip_dates(trip_params_with_picture)
-
     # Add admin_id
-    final_params = Map.put(trip_params_with_dates, "admin_id", admin_id)
+    final_params = Map.put(trip_params_with_picture, "admin_id", admin_id)
 
     case Trips.create_trip(final_params) do
       {:ok, _trip} ->
@@ -97,10 +94,7 @@ defmodule EarthscannerWeb.Admin.TripController do
       # Handle image upload (only if a new picture is provided)
       trip_params_with_picture = handle_picture_upload(trip_params)
 
-      # Parse trip_dates if it's a comma-separated string
-      trip_params_with_dates = parse_trip_dates(trip_params_with_picture)
-
-      case Trips.update_trip(trip, trip_params_with_dates) do
+      case Trips.update_trip(trip, trip_params_with_picture) do
         {:ok, trip} ->
           conn
           |> put_flash(:info, "Trip updated successfully.")
@@ -180,25 +174,4 @@ defmodule EarthscannerWeb.Admin.TripController do
   end
 
   defp handle_picture_upload(params), do: params
-
-  defp parse_trip_dates(%{"trip_dates" => dates_string} = params) when is_binary(dates_string) do
-    dates =
-      dates_string
-      |> String.split(",")
-      |> Enum.map(&String.trim/1)
-      |> Enum.reject(&(&1 == ""))
-      |> Enum.map(&parse_date/1)
-      |> Enum.reject(&is_nil/1)
-
-    Map.put(params, "trip_dates", dates)
-  end
-
-  defp parse_trip_dates(params), do: params
-
-  defp parse_date(date_string) do
-    case Date.from_iso8601(date_string) do
-      {:ok, date} -> date
-      {:error, _} -> nil
-    end
-  end
 end

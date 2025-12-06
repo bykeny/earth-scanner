@@ -164,15 +164,6 @@
 
             <dd class="mt-1 text-sm text-gray-900">{@trip.available_tickets}</dd>
           </div>
-          <!-- Trip Dates -->
-          <div class="sm:col-span-2">
-            <dt class="text-sm font-medium text-gray-500">Trip Dates</dt>
-
-            <dd class="mt-1 text-sm text-gray-900">
-              {Enum.map(@trip.trip_dates, fn date -> Calendar.strftime(date, "%B %d, %Y") end)
-              |> Enum.join(", ")}
-            </dd>
-          </div>
           <!-- Created At -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Created</dt>

@@ -21,7 +21,7 @@ defmodule EarthscannerWeb.TripComponentsTest do
 
       assert html =~ trip.source_city
       assert html =~ trip.destination_city
-      assert html =~ "$#{trip.price}"
+      assert html =~ "€#{Decimal.to_string(trip.price, :normal)}"
       refute html =~ "Booked"
       refute html =~ "Sold Out"
     end
@@ -87,7 +87,7 @@ defmodule EarthscannerWeb.TripComponentsTest do
 
       assert html =~ trip.source_city
       assert html =~ trip.destination_city
-      assert html =~ "$#{trip.price}"
+      assert html =~ "€#{Decimal.to_string(trip.price, :normal)}"
       assert html =~ trip.transportation_mean
       assert html =~ "#{trip.co2_pollution}"
     end

@@ -87,7 +87,7 @@ defmodule EarthscannerWeb.TripComponents do
           <% end %>
 
           <span class="text-base font-semibold text-emerald-600 whitespace-nowrap">
-            ${@trip.price}
+            €{Decimal.to_string(@trip.price, :normal)}
           </span>
         </div>
 

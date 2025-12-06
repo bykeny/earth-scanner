@@ -14,7 +14,6 @@ defmodule Earthscanner.Trips.Trip do
     field :duration_minutes, :integer
     field :price, :decimal
     field :co2_pollution, :decimal
-    field :trip_dates, {:array, :date}
     field :available_tickets, :integer
     field :average_rating, :decimal
     field :review_count, :integer, default: 0
@@ -38,7 +37,6 @@ defmodule Earthscanner.Trips.Trip do
       :arrival_time,
       :price,
       :co2_pollution,
-      :trip_dates,
       :available_tickets,
       :admin_id
     ])
@@ -50,7 +48,6 @@ defmodule Earthscanner.Trips.Trip do
       :arrival_time,
       :price,
       :co2_pollution,
-      :trip_dates,
       :available_tickets,
       :admin_id
     ])
@@ -67,7 +64,6 @@ defmodule Earthscanner.Trips.Trip do
       message: "must be greater than or equal to 0"
     )
     |> validate_creation_tickets()
-    |> validate_trip_dates()
     |> validate_times()
     |> calculate_duration()
   end
@@ -84,7 +80,6 @@ defmodule Earthscanner.Trips.Trip do
       :arrival_time,
       :price,
       :co2_pollution,
-      :trip_dates,
       :available_tickets,
       :admin_id
     ])
@@ -96,7 +91,6 @@ defmodule Earthscanner.Trips.Trip do
       :arrival_time,
       :price,
       :co2_pollution,
-      :trip_dates,
       :available_tickets,
       :admin_id
     ])
@@ -112,7 +106,6 @@ defmodule Earthscanner.Trips.Trip do
       greater_than_or_equal_to: 0,
       message: "must be greater than or equal to 0"
     )
-    |> validate_trip_dates()
     |> validate_times()
     |> calculate_duration()
   end
@@ -126,23 +119,6 @@ defmodule Earthscanner.Trips.Trip do
   end
 
   defp validate_creation_tickets(changeset), do: changeset
-
-  defp validate_trip_dates(changeset) do
-    case get_field(changeset, :trip_dates) do
-      nil ->
-        changeset
-
-      [] ->
-        add_error(changeset, :trip_dates, "must include at least one date")
-
-      dates when is_list(dates) ->
-        if Enum.all?(dates, &is_struct(&1, Date)) do
-          changeset
-        else
-          add_error(changeset, :trip_dates, "must be valid dates")
-        end
-    end
-  end
 
   defp validate_times(changeset) do
     departure = get_field(changeset, :departure_time)

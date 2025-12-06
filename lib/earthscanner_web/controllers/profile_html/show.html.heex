@@ -136,7 +136,8 @@
                       </div>
 
                       <div class="flex justify-between font-semibold">
-                        <span>Price:</span> <span>${booking.trip.price}</span>
+                        <span>Price:</span>
+                        <span>€{Decimal.to_string(booking.trip.price, :normal)}</span>
                       </div>
                     </div>
 
@@ -196,7 +197,8 @@
                       </div>
 
                       <div class="flex justify-between font-semibold">
-                        <span>Price Paid:</span> <span>${booking.trip.price}</span>
+                        <span>Price Paid:</span>
+                        <span>€{Decimal.to_string(booking.trip.price, :normal)}</span>
                       </div>
                     </div>
                   </div>
