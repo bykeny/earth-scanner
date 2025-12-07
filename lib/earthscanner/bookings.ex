@@ -101,6 +101,32 @@ defmodule Earthscanner.Bookings do
   end
 
   @doc """
+  Returns IDs of users with confirmed bookings for the given trip.
+
+  Useful for fan-out operations like notifications without loading full booking structs.
+  """
+  def get_active_booking_user_ids(trip_id) do
+    Booking
+    |> where([b], b.trip_id == ^trip_id and b.status == "confirmed")
+    |> select([b], b.user_id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Cancels all confirmed bookings for a trip and stamps the cancellation time.
+  Returns the number of updated rows.
+  """
+  def cancel_bookings_for_trip(trip_id) do
+    cancelled_at = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Booking
+    |> where([b], b.trip_id == ^trip_id and b.status == "confirmed")
+    |> Repo.update_all(
+      set: [status: "cancelled", cancelled_at: cancelled_at, updated_at: cancelled_at]
+    )
+  end
+
+  @doc """
   Creates a booking with the given attributes.
 
   Preloads the associated `:user` and `:trip` on success.
@@ -144,6 +170,9 @@ defmodule Earthscanner.Bookings do
       current_trip = Repo.get!(Trip, trip.id, lock: "FOR UPDATE")
 
       cond do
+        current_trip.status == "cancelled" ->
+          Repo.rollback(:cancelled)
+
         current_trip.available_tickets <= 0 ->
           Repo.rollback(:sold_out)
 

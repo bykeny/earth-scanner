@@ -3,6 +3,7 @@ defmodule Earthscanner.Trips.Trip do
   import Ecto.Changeset
 
   @transportation_means ~w(plane bus train)
+  @trip_statuses ~w(scheduled cancelled)
 
   schema "trips" do
     field :picture, :string
@@ -17,6 +18,9 @@ defmodule Earthscanner.Trips.Trip do
     field :available_tickets, :integer
     field :average_rating, :decimal
     field :review_count, :integer, default: 0
+    field :status, :string, default: "scheduled"
+    field :departure_location, :string
+    field :code, :string
 
     belongs_to :admin, Earthscanner.Accounts.User, foreign_key: :admin_id
     has_many :bookings, Earthscanner.Bookings.Booking
@@ -38,6 +42,9 @@ defmodule Earthscanner.Trips.Trip do
       :price,
       :co2_pollution,
       :available_tickets,
+      :status,
+      :departure_location,
+      :code,
       :admin_id
     ])
     |> validate_required([
@@ -49,11 +56,13 @@ defmodule Earthscanner.Trips.Trip do
       :price,
       :co2_pollution,
       :available_tickets,
+      :status,
       :admin_id
     ])
     |> validate_inclusion(:transportation_mean, @transportation_means,
       message: "must be one of: plane, bus, train"
     )
+    |> validate_inclusion(:status, @trip_statuses, message: "must be scheduled or cancelled")
     |> validate_number(:price, greater_than: 0, message: "must be greater than 0")
     |> validate_number(:co2_pollution,
       greater_than_or_equal_to: 0,
@@ -81,6 +90,9 @@ defmodule Earthscanner.Trips.Trip do
       :price,
       :co2_pollution,
       :available_tickets,
+      :status,
+      :departure_location,
+      :code,
       :admin_id
     ])
     |> validate_required([
@@ -92,6 +104,7 @@ defmodule Earthscanner.Trips.Trip do
       :price,
       :co2_pollution,
       :available_tickets,
+      :status,
       :admin_id
     ])
     |> validate_inclusion(:transportation_mean, @transportation_means,
@@ -108,6 +121,10 @@ defmodule Earthscanner.Trips.Trip do
     )
     |> validate_times()
     |> calculate_duration()
+  end
+
+  def cancel_changeset(%__MODULE__{} = trip) do
+    change(trip, %{status: "cancelled", available_tickets: 0})
   end
 
   defp validate_creation_tickets(%{data: %{id: nil}} = changeset) do
@@ -162,5 +179,7 @@ defmodule Earthscanner.Trips.Trip do
       false
 
   """
-  def sold_out?(%__MODULE__{available_tickets: tickets}), do: tickets == 0
+  def sold_out?(%__MODULE__{available_tickets: tickets, status: status}) do
+    status == "cancelled" or tickets == 0
+  end
 end

@@ -2,6 +2,7 @@ defmodule EarthscannerWeb.TripController do
   use EarthscannerWeb, :controller
   alias Earthscanner.Trips
   alias Earthscanner.Bookings
+  alias Earthscanner.Trips.Trip
 
   def search(conn, params) do
     # Placeholder for search functionality - coming in Sprint 3
@@ -17,7 +18,8 @@ defmodule EarthscannerWeb.TripController do
 
       trip ->
         current_user = conn.assigns[:current_user]
-        sold_out? = Earthscanner.Trips.Trip.sold_out?(trip)
+        sold_out? = Trip.sold_out?(trip)
+        trip_cancelled? = trip.status == "cancelled"
 
         # Check if user has purchased this trip
         has_purchased? =
@@ -37,7 +39,8 @@ defmodule EarthscannerWeb.TripController do
 
         # Check if user can purchase (not admin, not already purchased, not sold out)
         can_purchase? =
-          current_user && current_user.role == "regular" && !has_purchased? && !sold_out?
+          current_user && current_user.role == "regular" && !has_purchased? && !sold_out? &&
+            !trip_cancelled?
 
         # Get recommendations (FR-20) - only for regular users
         recommendations =
@@ -64,6 +67,7 @@ defmodule EarthscannerWeb.TripController do
         render(conn, :show,
           trip: trip,
           sold_out?: sold_out?,
+          trip_cancelled?: trip_cancelled?,
           has_purchased?: has_purchased?,
           can_edit?: can_edit?,
           can_purchase?: can_purchase?,
@@ -96,6 +100,11 @@ defmodule EarthscannerWeb.TripController do
             {:error, :sold_out} ->
               conn
               |> put_flash(:error, "Sorry, this trip is sold out.")
+              |> redirect(to: ~p"/trips/#{trip_id}")
+
+            {:error, :cancelled} ->
+              conn
+              |> put_flash(:error, "This trip has been cancelled.")
               |> redirect(to: ~p"/trips/#{trip_id}")
 
             {:error, :duplicate_booking} ->

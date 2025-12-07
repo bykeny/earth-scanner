@@ -109,7 +109,6 @@ defmodule EarthscannerWeb.Layouts do
           <span class="text-2xl">🌍</span>
           <span class="text-xl font-semibold text-gray-800">EarthScanner</span>
         </.link>
-
         <%= if @current_user && @current_user.role == "regular" do %>
           <div class="flex items-center space-x-6 ml-6">
             <.link
@@ -185,10 +184,10 @@ defmodule EarthscannerWeb.Layouts do
           <span class="text-gray-700">Hello, {@current_user.username}!</span>
           <.link navigate={~p"/profile"} class="nav-link">My Account</.link>
           <!-- Notification Bell Icon with Badge -->
-          <div class="notification-container relative" id="notification-container">
+          <div class="notification-container relative inline-flex" id="notification-container">
             <button
               type="button"
-              class="notification-bell relative"
+              class="notification-bell relative inline-flex items-center justify-center"
               aria-label="Notifications"
               id="notification-bell-button"
               onclick="toggleNotificationDropdown()"
@@ -197,8 +196,9 @@ defmodule EarthscannerWeb.Layouts do
               <!-- Badge for unread count -->
               <span
                 :if={@unread_count > 0}
-                class="notification-badge absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full size-5 flex items-center justify-center"
+                class="notification-badge absolute bg-red-500 text-white text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center"
                 id="notification-badge"
+                style="top: -4px; right: -8px;"
               >
                 {if @unread_count > 99, do: "99+", else: @unread_count}
               </span>
@@ -243,15 +243,16 @@ defmodule EarthscannerWeb.Layouts do
           background: none;
           border: none;
           cursor: pointer;
-          padding: 0.25rem;
+          padding: 0.5rem;
           position: relative;
-          display: flex;
+          display: inline-flex;
           align-items: center;
           justify-content: center;
-          transition: transform 0.2s ease;
+          transition: all 0.2s ease;
+          border-radius: 0.375rem;
         }
         .notification-bell:hover {
-          transform: scale(1.1);
+          background-color: rgba(59, 130, 246, 0.1);
         }
         .notification-bell:focus {
           outline: 2px solid #3b82f6;
@@ -261,22 +262,23 @@ defmodule EarthscannerWeb.Layouts do
         .notification-badge {
           min-width: 1.25rem;
           height: 1.25rem;
-          padding: 0 0.25rem;
+          padding: 0 0.3rem;
           font-size: 0.65rem;
-          line-height: 1;
-          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+          line-height: 1.25rem;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          border: 2px solid white;
         }
         /* Mobile responsive adjustments */
         @media (max-width: 640px) {
           .notification-bell {
-            padding: 0.125rem;
+            padding: 0.375rem;
           }
           .notification-badge {
-            min-width: 1rem;
-            height: 1rem;
+            min-width: 1.125rem;
+            height: 1.125rem;
             font-size: 0.6rem;
-            -top: -0.125rem;
-            -right: -0.125rem;
+            line-height: 1.125rem;
+            padding: 0 0.25rem;
           }
         }
       </style>
@@ -300,6 +302,7 @@ defmodule EarthscannerWeb.Layouts do
       <!-- Dropdown Header -->
       <div class="notification-header flex items-center justify-between px-4 py-3 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-800">Notifications</h3>
+
         <button
           type="button"
           id="mark-all-read-btn"
@@ -308,14 +311,14 @@ defmodule EarthscannerWeb.Layouts do
           Mark all as read
         </button>
       </div>
-      
-    <!-- Notifications List Container -->
+      <!-- Notifications List Container -->
       <div class="notification-list-container" style="max-height: 400px; overflow-y: auto;">
         <%= if @notifications == [] do %>
           <!-- Empty State -->
           <div class="empty-state flex flex-col items-center justify-center py-12 px-4">
             <.icon name="hero-bell-slash" class="size-12 text-gray-300 mb-3" />
             <p class="text-gray-500 text-sm font-medium">No notifications yet</p>
+
             <p class="text-gray-400 text-xs mt-1">We'll notify you when something arrives</p>
           </div>
         <% else %>
@@ -343,9 +346,12 @@ defmodule EarthscannerWeb.Layouts do
                           />
                         <% "trip_cancelled" -> %>
                           <.icon name="hero-x-circle" class="size-4 text-red-600 mr-2 flex-shrink-0" />
+                        <% "trip_deleted" -> %>
+                          <.icon name="hero-trash" class="size-4 text-red-600 mr-2 flex-shrink-0" />
                         <% _ -> %>
                           <.icon name="hero-bell" class="size-4 text-gray-600 mr-2 flex-shrink-0" />
                       <% end %>
+
                       <span class={[
                         "text-sm",
                         notification.read && "text-gray-600",
@@ -375,8 +381,7 @@ defmodule EarthscannerWeb.Layouts do
           </div>
         <% end %>
       </div>
-      
-    <!-- Dropdown Footer -->
+      <!-- Dropdown Footer -->
       <div class="notification-footer px-4 py-3 border-t border-gray-200 bg-gray-50">
         <.link
           navigate={~p"/notifications"}

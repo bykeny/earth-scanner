@@ -294,9 +294,20 @@ document.addEventListener('DOMContentLoaded', function() {
       })
       .then(response => response.json())
       .then(data => {
-        if (data.success) {
-          // Update UI - reload page or update via JavaScript
-          window.location.reload();
+        if (data.status === 'ok') {
+          // Update all notification items to appear read
+          const notificationItems = document.querySelectorAll('.notification-item');
+          notificationItems.forEach(item => {
+            item.classList.remove('bg-blue-50', 'font-semibold');
+            const markReadBtn = item.querySelector('.mark-read-btn');
+            if (markReadBtn) {
+              markReadBtn.remove();
+            }
+          });
+          
+          // Hide the badge and "Mark all as read" button
+          updateNotificationBadge(0);
+          markAllReadBtn.style.display = 'none';
         }
       })
       .catch(error => {
@@ -309,6 +320,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.addEventListener('click', function(event) {
     if (event.target.classList.contains('mark-read-btn')) {
       const notificationId = event.target.getAttribute('data-notification-id');
+      const notificationItem = event.target.closest('.notification-item');
       
       // Make AJAX request to mark as read
       fetch(`/api/notifications/${notificationId}/mark-read`, {
@@ -320,9 +332,26 @@ document.addEventListener('DOMContentLoaded', function() {
       })
       .then(response => response.json())
       .then(data => {
-        if (data.success) {
-          // Update UI - reload page or update via JavaScript
-          window.location.reload();
+        if (data.status === 'ok') {
+          // Update this notification item to appear read
+          notificationItem.classList.remove('bg-blue-50', 'font-semibold');
+          event.target.remove();
+          
+          // Update badge count
+          const badge = document.getElementById('notification-badge');
+          if (badge) {
+            let currentCount = parseInt(badge.textContent.replace('+', '')) || 0;
+            let newCount = Math.max(0, currentCount - 1);
+            updateNotificationBadge(newCount);
+            
+            // Hide "Mark all as read" button if no unread notifications
+            if (newCount === 0) {
+              const markAllBtn = document.getElementById('mark-all-read-btn');
+              if (markAllBtn) {
+                markAllBtn.style.display = 'none';
+              }
+            }
+          }
         }
       })
       .catch(error => {

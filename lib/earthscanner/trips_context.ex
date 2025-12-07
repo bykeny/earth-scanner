@@ -8,6 +8,17 @@ defmodule Earthscanner.Trips do
   alias Earthscanner.Trips.Trip
   alias Earthscanner.Trips.Review
   alias Earthscanner.Bookings
+  alias Earthscanner.Notifications
+
+  @notifiable_trip_fields [
+    :departure_time,
+    :arrival_time,
+    :departure_location,
+    :source_city,
+    :destination_city,
+    :transportation_mean,
+    :price
+  ]
 
   # Replace the create_review/3 function in lib/earthscanner/trips.ex
 
@@ -259,7 +270,9 @@ defmodule Earthscanner.Trips do
 
   """
   def list_trips do
-    Repo.all(Trip)
+    Trip
+    |> where([t], t.status != "cancelled")
+    |> Repo.all()
   end
 
   @doc """
@@ -276,6 +289,7 @@ defmodule Earthscanner.Trips do
 
     Trip
     |> where([t], t.departure_time > ^now)
+    |> where([t], t.status != "cancelled")
     |> order_by([t], asc: t.departure_time)
     |> Repo.all()
   end
@@ -294,6 +308,7 @@ defmodule Earthscanner.Trips do
 
     Trip
     |> where([t], t.departure_time <= ^now)
+    |> where([t], t.status != "cancelled")
     |> order_by([t], desc: t.departure_time)
     |> Repo.all()
   end
@@ -312,6 +327,7 @@ defmodule Earthscanner.Trips do
 
     Trip
     |> where([t], t.departure_time >= ^now)
+    |> where([t], t.status != "cancelled")
     |> where([t], t.admin_id == ^admin_id)
     |> order_by([t], asc: t.departure_time)
     |> Repo.all()
@@ -325,6 +341,7 @@ defmodule Earthscanner.Trips do
 
     Trip
     |> where([t], t.departure_time <= ^now)
+    |> where([t], t.status != "cancelled")
     |> where([t], t.admin_id == ^admin_id)
     |> order_by([t], desc: t.departure_time)
     |> Repo.all()
@@ -404,9 +421,17 @@ defmodule Earthscanner.Trips do
 
   """
   def update_trip(%Trip{} = trip, attrs) do
-    trip
-    |> Trip.update_changeset(attrs)
-    |> Repo.update()
+    changeset = Trip.update_changeset(trip, attrs)
+    change_summary = collect_notifiable_changes(trip, changeset)
+
+    case Repo.update(changeset) do
+      {:ok, updated_trip} = result ->
+        maybe_notify_trip_update(updated_trip, change_summary)
+        result
+
+      error ->
+        error
+    end
   end
 
   @doc """
@@ -428,7 +453,50 @@ defmodule Earthscanner.Trips do
     # and prevent deletion if any tickets have been sold (available_tickets < initial value)
     # For now, we'll allow deletion but this can be enhanced in future sprints
 
+    # Notify users before deletion
+    user_ids = Bookings.get_active_booking_user_ids(trip.id)
+
+    if user_ids != [] do
+      Enum.each(user_ids, fn user_id ->
+        Notifications.create_notification(%{
+          user_id: user_id,
+          message: "#{trip_label(trip)} has been deleted.",
+          notification_type: "trip_deleted",
+          related_entity_id: trip.id
+        })
+      end)
+    end
+
+    # Cancel bookings before deletion
+    Bookings.cancel_bookings_for_trip(trip.id)
+
     Repo.delete(trip)
+  end
+
+  @doc """
+  Cancels a trip without deleting it and notifies travelers with active bookings.
+  Also cancels all confirmed bookings for the trip.
+  """
+  def cancel_trip(%Trip{} = trip) do
+    user_ids = Bookings.get_active_booking_user_ids(trip.id)
+
+    Repo.transaction(fn ->
+      Bookings.cancel_bookings_for_trip(trip.id)
+
+      case trip |> Trip.cancel_changeset() |> Repo.update() do
+        {:ok, cancelled_trip} ->
+          notify_trip_cancelled(cancelled_trip, user_ids)
+          cancelled_trip
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
+    |> case do
+      {:ok, cancelled_trip} -> {:ok, cancelled_trip}
+      {:error, %Ecto.Changeset{} = changeset} -> {:error, changeset}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   @doc """
@@ -451,7 +519,8 @@ defmodule Earthscanner.Trips do
       from(t in Trip,
         where: ilike(t.source_city, ^"%#{source}%"),
         where: ilike(t.destination_city, ^"%#{destination}%"),
-        where: t.departure_time >= ^now
+        where: t.departure_time >= ^now,
+        where: t.status != "cancelled"
       )
 
     base_query
@@ -797,6 +866,7 @@ defmodule Earthscanner.Trips do
       Trip
       |> where([t], t.id != ^current_trip.id)
       |> where([t], t.departure_time > ^now)
+      |> where([t], t.status != "cancelled")
       |> where([t], t.price >= ^min_price and t.price <= ^max_price)
       |> preload(:admin)
       |> Repo.all()
@@ -852,5 +922,120 @@ defmodule Earthscanner.Trips do
     String.contains?(city1_down, city2_down) or
       String.contains?(city2_down, city1_down) or
       String.jaro_distance(city1_down, city2_down) > 0.8
+  end
+
+  defp collect_notifiable_changes(trip, %Ecto.Changeset{} = changeset) do
+    changeset.changes
+    |> Map.take(@notifiable_trip_fields)
+    |> Enum.reduce(%{}, fn {field, new_value}, acc ->
+      old_value = Map.get(trip, field)
+
+      if values_differ?(old_value, new_value) do
+        Map.put(acc, field, {old_value, new_value})
+      else
+        acc
+      end
+    end)
+  end
+
+  defp values_differ?(old_value, new_value), do: old_value != new_value
+
+  defp maybe_notify_trip_update(_trip, changes) when map_size(changes) == 0, do: :ok
+
+  defp maybe_notify_trip_update(trip, changes) do
+    user_ids = Bookings.get_active_booking_user_ids(trip.id)
+
+    if user_ids != [] do
+      message = build_update_message(trip, changes)
+
+      Enum.each(user_ids, fn user_id ->
+        Notifications.create_notification(%{
+          user_id: user_id,
+          message: message,
+          notification_type: "trip_update",
+          related_entity_id: trip.id
+        })
+      end)
+    end
+
+    :ok
+  end
+
+  defp notify_trip_cancelled(trip, user_ids) do
+    Enum.each(user_ids, fn user_id ->
+      Notifications.create_notification(%{
+        user_id: user_id,
+        message: "#{trip_label(trip)} has been cancelled.",
+        notification_type: "trip_cancelled",
+        related_entity_id: trip.id
+      })
+    end)
+  end
+
+  defp build_update_message(trip, changes) do
+    change_text =
+      changes
+      |> Enum.sort_by(fn {field, _} -> field end)
+      |> Enum.map(&format_field_change/1)
+      |> Enum.join("; ")
+
+    "#{trip_label(trip)} updated: #{change_text}"
+  end
+
+  defp format_field_change({:departure_time, {old, new}}) do
+    "Departure #{format_datetime(old)} -> #{format_datetime(new)}"
+  end
+
+  defp format_field_change({:arrival_time, {old, new}}) do
+    "Arrival #{format_datetime(old)} -> #{format_datetime(new)}"
+  end
+
+  defp format_field_change({:departure_location, {old, new}}) do
+    "Location #{format_value(old)} -> #{format_value(new)}"
+  end
+
+  defp format_field_change({:source_city, {old, new}}) do
+    "From #{format_value(old)} -> #{format_value(new)}"
+  end
+
+  defp format_field_change({:destination_city, {old, new}}) do
+    "To #{format_value(old)} -> #{format_value(new)}"
+  end
+
+  defp format_field_change({:transportation_mean, {old, new}}) do
+    "Transport #{format_value(old)} -> #{format_value(new)}"
+  end
+
+  defp format_field_change({:price, {old, new}}) do
+    "Price #{format_price(old)} -> #{format_price(new)}"
+  end
+
+  defp format_field_change({field, {old, new}}) do
+    "#{field}: #{format_value(old)} -> #{format_value(new)}"
+  end
+
+  defp format_value(nil), do: "not set"
+  defp format_value(value) when is_binary(value), do: value
+  defp format_value(%DateTime{} = dt), do: format_datetime(dt)
+  defp format_value(%NaiveDateTime{} = dt), do: format_datetime(dt)
+  defp format_value(other), do: to_string(other)
+
+  defp format_datetime(%DateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M")
+  defp format_datetime(%NaiveDateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M")
+  defp format_datetime(_), do: "n/a"
+
+  defp format_price(%Decimal{} = price), do: "€#{Decimal.to_string(price)}"
+  defp format_price(price) when is_number(price), do: "€#{price}"
+  defp format_price(nil), do: "not set"
+  defp format_price(_), do: "n/a"
+
+  defp trip_label(trip) do
+    cond do
+      trip.code && trip.code != "" ->
+        "Trip #{trip.code}"
+
+      true ->
+        "Trip #{trip.source_city} -> #{trip.destination_city}"
+    end
   end
 end
