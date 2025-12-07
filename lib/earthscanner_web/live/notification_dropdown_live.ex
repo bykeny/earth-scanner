@@ -163,7 +163,7 @@ defmodule EarthscannerWeb.NotificationDropdownLive do
                         <span class="text-xs text-gray-500">
                           {format_notification_time(notification.inserted_at)}
                         </span>
-                         <span class="text-gray-300">•</span>
+                        <span class="text-gray-300">•</span>
                         <span class="text-xs text-gray-500 capitalize">
                           {String.replace(notification.notification_type, "_", " ")}
                         </span>
