@@ -2,7 +2,7 @@
 defmodule Earthscanner.TripsTest do
   use Earthscanner.DataCase
 
-  alias Earthscanner.Trips
+  alias Earthscanner.{Bookings, Notifications, Trips}
   alias Earthscanner.Trips.Trip
 
   import Earthscanner.AccountsFixtures
@@ -286,6 +286,45 @@ defmodule Earthscanner.TripsTest do
       assert trip.available_tickets == 75
     end
 
+    test "update_trip/2 records how many users were notified" do
+      trip = trip_fixture()
+      user = user_fixture()
+
+      {:ok, _booking} =
+        Bookings.create_booking(%{
+          user_id: user.id,
+          trip_id: trip.id,
+          status: "confirmed",
+          purchased_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+      assert {:ok, %Trip{} = trip} = Trips.update_trip(trip, %{price: Decimal.new("120.00")})
+      assert trip.notified_user_count == 1
+
+      [notification] = Notifications.list_user_notifications(user.id)
+      assert notification.notification_type == "trip_update"
+      assert notification.related_entity_id == trip.id
+    end
+
+    test "update_trip/2 notifies on available tickets changes" do
+      trip = trip_fixture()
+      user = user_fixture()
+
+      {:ok, _booking} =
+        Bookings.create_booking(%{
+          user_id: user.id,
+          trip_id: trip.id,
+          status: "confirmed",
+          purchased_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+      assert {:ok, %Trip{} = trip} = Trips.update_trip(trip, %{available_tickets: 20})
+      assert trip.notified_user_count == 1
+
+      [notification] = Notifications.list_user_notifications(user.id)
+      assert String.contains?(notification.message, "Available tickets")
+    end
+
     test "update_trip/2 with invalid data returns error changeset" do
       trip = trip_fixture()
       assert {:error, %Ecto.Changeset{}} = Trips.update_trip(trip, @invalid_attrs)
@@ -321,9 +360,49 @@ defmodule Earthscanner.TripsTest do
       assert Trips.get_trip(trip.id) == nil
     end
 
+    test "delete_trip/1 notifies booked users and returns count" do
+      trip = trip_fixture()
+      user = user_fixture()
+
+      {:ok, _booking} =
+        Bookings.create_booking(%{
+          user_id: user.id,
+          trip_id: trip.id,
+          status: "confirmed",
+          purchased_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+      assert {:ok, %Trip{} = deleted_trip} = Trips.delete_trip(trip)
+      assert deleted_trip.notified_user_count == 1
+
+      [notification] = Notifications.list_user_notifications(user.id)
+      assert notification.notification_type == "trip_cancelled"
+    end
+
     test "change_trip/1 returns a trip changeset" do
       trip = trip_fixture()
       assert %Ecto.Changeset{} = Trips.change_trip(trip)
+    end
+
+    test "cancel_trip/1 cancels the trip and tracks notified users" do
+      trip = trip_fixture()
+      user = user_fixture()
+
+      {:ok, _booking} =
+        Bookings.create_booking(%{
+          user_id: user.id,
+          trip_id: trip.id,
+          status: "confirmed",
+          purchased_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+      assert {:ok, %Trip{} = cancelled_trip} = Trips.cancel_trip(trip)
+      assert cancelled_trip.status == "cancelled"
+      assert cancelled_trip.notified_user_count == 1
+
+      [notification] = Notifications.list_user_notifications(user.id)
+      assert notification.notification_type == "trip_cancelled"
+      assert notification.related_entity_id == trip.id
     end
 
     # FR-08: View Past Trips

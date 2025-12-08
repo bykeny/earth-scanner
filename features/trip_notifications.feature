@@ -48,6 +48,23 @@ Feature: Trip update and cancellation notifications
     And "traveler_cancel" should not receive a cancellation notification for trip "ES-100"
     And "traveler_skip" should not receive a cancellation notification for trip "ES-100"
 
+  Scenario: Travelers see detailed change summary for all key fields
+    Given I am logged in as "traveler_active"
+    When the admin updates trip "ES-100" with comprehensive changes:
+      | transportation_mean | source  | destination | departure_date | departure_time | arrival_date | arrival_time | price  | co2_pollution | available_tickets |
+      | train               | Riga    | Stockholm   | 2025-12-22     | 08:15          | 2025-12-22   | 12:45        | 180.50 | 75.0          | 80                |
+    Then I should see a new unread notification in the notification center for trip "ES-100"
+    And the notification change summary should include:
+      | change_text                     |
+      | Transport plane -> train        |
+      | From Tallinn -> Riga            |
+      | To Berlin -> Stockholm          |
+      | Departure 2025-12-20 10:00 -> 2025-12-22 08:15 |
+      | Arrival 2025-12-20 12:00 -> 2025-12-22 12:45  |
+      | Price €150.0 -> €180.50         |
+      | CO2 50.0 -> 75.0                |
+      | Available tickets 100 -> 80     |
+
   Scenario: Only users with active bookings receive update notifications
     Given the admin updates trip "ES-100" with new details:
       | departure_date | departure_time | location            |
@@ -55,3 +72,11 @@ Feature: Trip update and cancellation notifications
     Then "traveler_active" should see an unread notification for trip "ES-100"
     And "traveler_cancel" should not receive a new notification for trip "ES-100"
     And "traveler_skip" should not receive a new notification for trip "ES-100"
+
+  Scenario: Travelers are notified when an admin deletes a trip
+    Given I am logged in as "traveler_active"
+    When the admin deletes trip "ES-100"
+    Then I should see a new unread notification in the notification center for trip "ES-100"
+    And the notification message should mention the trip cancellation
+    And "traveler_cancel" should not receive a cancellation notification for trip "ES-100"
+    And "traveler_skip" should not receive a cancellation notification for trip "ES-100"

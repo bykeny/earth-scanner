@@ -17,6 +17,7 @@
       notifications={assigns[:notifications] || []}
       unread_count={assigns[:unread_count] || 0}
     />
+    <.flash_group flash={@flash} />
     <main class="main-content">{@inner_content}</main>
   </body>
 </html>

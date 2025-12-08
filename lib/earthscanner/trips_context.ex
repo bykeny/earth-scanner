@@ -17,7 +17,9 @@ defmodule Earthscanner.Trips do
     :source_city,
     :destination_city,
     :transportation_mean,
-    :price
+    :price,
+    :co2_pollution,
+    :available_tickets
   ]
 
   # Replace the create_review/3 function in lib/earthscanner/trips.ex
@@ -425,9 +427,9 @@ defmodule Earthscanner.Trips do
     change_summary = collect_notifiable_changes(trip, changeset)
 
     case Repo.update(changeset) do
-      {:ok, updated_trip} = result ->
-        maybe_notify_trip_update(updated_trip, change_summary)
-        result
+      {:ok, updated_trip} ->
+        notified_count = maybe_notify_trip_update(updated_trip, change_summary)
+        {:ok, %{updated_trip | notified_user_count: notified_count}}
 
       error ->
         error
@@ -454,23 +456,23 @@ defmodule Earthscanner.Trips do
     # For now, we'll allow deletion but this can be enhanced in future sprints
 
     # Notify users before deletion
-    user_ids = Bookings.get_active_booking_user_ids(trip.id)
+    user_ids =
+      trip.id
+      |> Bookings.get_active_booking_user_ids()
+      |> Enum.uniq()
 
-    if user_ids != [] do
-      Enum.each(user_ids, fn user_id ->
-        Notifications.create_notification(%{
-          user_id: user_id,
-          message: "#{trip_label(trip)} has been deleted.",
-          notification_type: "trip_deleted",
-          related_entity_id: trip.id
-        })
-      end)
-    end
+    notify_trip_cancelled(trip, user_ids)
 
     # Cancel bookings before deletion
     Bookings.cancel_bookings_for_trip(trip.id)
 
-    Repo.delete(trip)
+    case Repo.delete(trip) do
+      {:ok, deleted_trip} ->
+        {:ok, %{deleted_trip | notified_user_count: length(user_ids)}}
+
+      error ->
+        error
+    end
   end
 
   @doc """
@@ -478,7 +480,10 @@ defmodule Earthscanner.Trips do
   Also cancels all confirmed bookings for the trip.
   """
   def cancel_trip(%Trip{} = trip) do
-    user_ids = Bookings.get_active_booking_user_ids(trip.id)
+    user_ids =
+      trip.id
+      |> Bookings.get_active_booking_user_ids()
+      |> Enum.uniq()
 
     Repo.transaction(fn ->
       Bookings.cancel_bookings_for_trip(trip.id)
@@ -486,7 +491,7 @@ defmodule Earthscanner.Trips do
       case trip |> Trip.cancel_changeset() |> Repo.update() do
         {:ok, cancelled_trip} ->
           notify_trip_cancelled(cancelled_trip, user_ids)
-          cancelled_trip
+          %{cancelled_trip | notified_user_count: length(user_ids)}
 
         {:error, changeset} ->
           Repo.rollback(changeset)
@@ -940,10 +945,13 @@ defmodule Earthscanner.Trips do
 
   defp values_differ?(old_value, new_value), do: old_value != new_value
 
-  defp maybe_notify_trip_update(_trip, changes) when map_size(changes) == 0, do: :ok
+  defp maybe_notify_trip_update(_trip, changes) when map_size(changes) == 0, do: 0
 
   defp maybe_notify_trip_update(trip, changes) do
-    user_ids = Bookings.get_active_booking_user_ids(trip.id)
+    user_ids =
+      trip.id
+      |> Bookings.get_active_booking_user_ids()
+      |> Enum.uniq()
 
     if user_ids != [] do
       message = build_update_message(trip, changes)
@@ -958,14 +966,15 @@ defmodule Earthscanner.Trips do
       end)
     end
 
-    :ok
+    length(user_ids)
   end
 
   defp notify_trip_cancelled(trip, user_ids) do
     Enum.each(user_ids, fn user_id ->
       Notifications.create_notification(%{
         user_id: user_id,
-        message: "#{trip_label(trip)} has been cancelled.",
+        message:
+          "Your booking for #{trip_label(trip)} was cancelled. Status: confirmed -> cancelled.",
         notification_type: "trip_cancelled",
         related_entity_id: trip.id
       })
@@ -979,7 +988,7 @@ defmodule Earthscanner.Trips do
       |> Enum.map(&format_field_change/1)
       |> Enum.join("; ")
 
-    "#{trip_label(trip)} updated: #{change_text}"
+    "Your booking for #{trip_label(trip)} was updated: #{change_text}"
   end
 
   defp format_field_change({:departure_time, {old, new}}) do
@@ -1008,6 +1017,14 @@ defmodule Earthscanner.Trips do
 
   defp format_field_change({:price, {old, new}}) do
     "Price #{format_price(old)} -> #{format_price(new)}"
+  end
+
+  defp format_field_change({:co2_pollution, {old, new}}) do
+    "CO2 #{format_value(old)} -> #{format_value(new)}"
+  end
+
+  defp format_field_change({:available_tickets, {old, new}}) do
+    "Available tickets #{format_value(old)} -> #{format_value(new)}"
   end
 
   defp format_field_change({field, {old, new}}) do

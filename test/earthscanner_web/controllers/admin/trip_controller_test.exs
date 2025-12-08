@@ -5,7 +5,7 @@ defmodule EarthscannerWeb.Admin.TripControllerTest do
   import Earthscanner.AccountsFixtures
   import Earthscanner.TripsFixtures
 
-  alias Earthscanner.Trips
+  alias Earthscanner.{Bookings, Notifications, Trips}
 
   @create_attrs %{
     "transportation_mean" => "plane",
@@ -119,6 +119,71 @@ defmodule EarthscannerWeb.Admin.TripControllerTest do
       conn = post(conn, ~p"/admin/trips/create", trip: invalid_time_attrs)
 
       assert html_response(conn, 200) =~ "must be after departure time"
+    end
+  end
+
+  describe "update trip notifications" do
+    setup [:create_admin]
+
+    test "shows notified user count after updating a trip with bookings", %{
+      conn: conn,
+      admin: admin
+    } do
+      conn = log_in_user(conn, admin)
+      trip = trip_fixture(%{admin_id: admin.id})
+      traveler = user_fixture()
+
+      {:ok, _booking} =
+        Bookings.create_booking(%{
+          user_id: traveler.id,
+          trip_id: trip.id,
+          status: "confirmed",
+          purchased_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+      conn =
+        patch(conn, ~p"/admin/trips/#{trip.id}",
+          trip: %{
+            "price" => "120.00"
+          }
+        )
+
+      assert redirected_to(conn) == ~p"/admin/trips/#{trip.id}"
+      assert get_flash(conn, :info) =~ "1 user notified of changes"
+
+      notifications = Notifications.list_user_notifications(traveler.id)
+      assert length(notifications) == 1
+      assert hd(notifications).notification_type == "trip_update"
+    end
+  end
+
+  describe "delete trip notifications" do
+    setup [:create_admin]
+
+    test "shows notified user count after deleting a trip with bookings", %{
+      conn: conn,
+      admin: admin
+    } do
+      conn = log_in_user(conn, admin)
+      trip = trip_fixture(%{admin_id: admin.id})
+      traveler = user_fixture()
+
+      {:ok, _booking} =
+        Bookings.create_booking(%{
+          user_id: traveler.id,
+          trip_id: trip.id,
+          status: "confirmed",
+          purchased_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+      conn = delete(conn, ~p"/admin/trips/#{trip.id}")
+
+      assert redirected_to(conn) == ~p"/admin/trips/future"
+      assert get_flash(conn, :info) =~ "1 user notified of changes"
+
+      notifications = Notifications.list_user_notifications(traveler.id)
+      assert length(notifications) == 1
+      assert hd(notifications).notification_type == "trip_cancelled"
     end
   end
 

@@ -96,8 +96,14 @@ defmodule EarthscannerWeb.Admin.TripController do
 
       case Trips.update_trip(trip, trip_params_with_picture) do
         {:ok, trip} ->
+          notified_count = trip.notified_user_count || 0
+          user_label = if notified_count == 1, do: "user", else: "users"
+
           conn
-          |> put_flash(:info, "Trip updated successfully.")
+          |> put_flash(
+            :info,
+            "Trip updated successfully. #{notified_count} #{user_label} notified of changes."
+          )
           |> redirect(to: ~p"/admin/trips/#{trip.id}")
 
         {:error, %Ecto.Changeset{} = changeset} ->
@@ -119,9 +125,15 @@ defmodule EarthscannerWeb.Admin.TripController do
       |> redirect(to: ~p"/admin/trips/future")
     else
       case Trips.delete_trip(trip) do
-        {:ok, _trip} ->
+        {:ok, trip} ->
+          notified_count = trip.notified_user_count || 0
+          user_label = if notified_count == 1, do: "user", else: "users"
+
           conn
-          |> put_flash(:info, "Trip deleted successfully.")
+          |> put_flash(
+            :info,
+            "Trip deleted successfully. #{notified_count} #{user_label} notified of changes."
+          )
           |> redirect(to: ~p"/admin/trips/future")
 
         {:error, _changeset} ->

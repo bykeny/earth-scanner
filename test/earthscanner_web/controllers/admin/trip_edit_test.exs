@@ -79,7 +79,7 @@ defmodule EarthscannerWeb.Admin.TripEditTest do
       conn = patch(conn, ~p"/admin/trips/#{trip.id}", trip: @update_attrs)
 
       assert redirected_to(conn) == ~p"/admin/trips/#{trip.id}"
-      assert get_flash(conn, :info) == "Trip updated successfully."
+      assert get_flash(conn, :info) =~ "Trip updated successfully."
 
       # Verify trip was updated
       updated_trip = Trips.get_trip!(trip.id)

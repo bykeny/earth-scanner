@@ -21,6 +21,7 @@ defmodule Earthscanner.Trips.Trip do
     field :status, :string, default: "scheduled"
     field :departure_location, :string
     field :code, :string
+    field :notified_user_count, :integer, virtual: true
 
     belongs_to :admin, Earthscanner.Accounts.User, foreign_key: :admin_id
     has_many :bookings, Earthscanner.Bookings.Booking
