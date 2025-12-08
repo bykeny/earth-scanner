@@ -392,6 +392,59 @@ defmodule Earthscanner.AccountsTest do
       assert {:ok, %User{} = user} = Accounts.create_user(attrs)
       assert user.role == "regular"
     end
+
+    test "user can register with admin role" do
+      attrs = %{
+        username: "adminuser",
+        password: "AdminPass123",
+        email: "admin@example.com",
+        phone: "+1234567890",
+        role: "admin"
+      }
+
+      assert {:ok, %User{} = user} = Accounts.create_user(attrs)
+      assert user.role == "admin"
+    end
+
+    test "user can explicitly register with regular role" do
+      attrs = %{
+        username: "explicitregular",
+        password: "RegularPass123",
+        email: "explicitregular@example.com",
+        phone: "+1234567890",
+        role: "regular"
+      }
+
+      assert {:ok, %User{} = user} = Accounts.create_user(attrs)
+      assert user.role == "regular"
+    end
+
+    test "registration fails with invalid role" do
+      attrs = %{
+        username: "invalidrole",
+        password: "InvalidPass123",
+        email: "invalidrole@example.com",
+        phone: "+1234567890",
+        role: "superuser"
+      }
+
+      assert {:error, %Ecto.Changeset{} = changeset} = Accounts.create_user(attrs)
+      assert "must be either regular or admin" in errors_on(changeset).role
+    end
+
+    test "registration uses default role when role is empty string" do
+      attrs = %{
+        username: "emptyrole",
+        password: "EmptyPass123",
+        email: "emptyrole@example.com",
+        phone: "+1234567890",
+        role: ""
+      }
+
+      # Empty string gets replaced with default "regular" by the database
+      assert {:ok, %User{} = user} = Accounts.create_user(attrs)
+      assert user.role == "regular"
+    end
   end
 
   # TDD Tests for Login Feature (FR-02)

@@ -29,6 +29,7 @@ defmodule Earthscanner.Accounts.User do
   @username_regex ~r/^[a-zA-Z0-9_\.]+$/
   @phone_regex ~r/^[0-9\+\-\s\(\)]{6,20}$/
   @email_regex ~r/^[^\s]+@[^\s]+$/
+  @valid_roles ["regular", "admin"]
 
   def changeset(user, attrs) do
     user
@@ -52,6 +53,7 @@ defmodule Earthscanner.Accounts.User do
     )
     |> validate_format(:email, @email_regex, message: "must be a valid email")
     |> validate_format(:phone, @phone_regex, message: "must be a valid phone number")
+    |> validate_inclusion(:role, @valid_roles, message: "must be either regular or admin")
     |> unique_constraint(:username,
       name: :users_username_index,
       message: "has already been taken"

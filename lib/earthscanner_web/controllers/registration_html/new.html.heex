@@ -12,7 +12,13 @@
       <.input field={@form[:nationality]} label="Nationality" />
       <.input field={@form[:address]} type="textarea" label="Address" />
       <.input field={@form[:phone]} type="tel" label="Phone" required />
-      <input type="hidden" name="user[role]" value="regular" />
+      <.input
+        field={@form[:role]}
+        type="select"
+        label="I am registering as"
+        options={[{"Regular User", "regular"}, {"Administrator", "admin"}]}
+        required
+      />
       <div class="mt-4"><.button>Register</.button></div>
     </.form>
 

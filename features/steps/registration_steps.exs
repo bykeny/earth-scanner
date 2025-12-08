@@ -59,6 +59,14 @@ defmodule Steps.RegistrationSteps do
     {:ok, state}
   end
 
+  when_ ~r/^I select role "(?<role>[^"]+)"$/, fn state, %{role: role} ->
+    find_element(:id, "user_role")
+    |> find_within_element(:css, "option[value='#{role}']")
+    |> click()
+
+    {:ok, state}
+  end
+
   when_ ~r/^I submit the registration form$/, fn state ->
     find_element(:id, "registration-form")
     |> submit_element()
