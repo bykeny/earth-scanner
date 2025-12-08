@@ -92,7 +92,9 @@ defmodule EarthscannerWeb.TripControllerPurchaseTest do
       conn = post(conn, ~p"/trips/#{trip.id}/purchase")
 
       assert redirected_to(conn) == ~p"/trips/#{trip.id}"
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) == "Ticket purchased successfully!"
+
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) ==
+               "Ticket purchased successfully! A confirmation has been sent to your notifications."
 
       # Verify booking was created
       assert Bookings.has_purchased_ticket?(regular_user.id, trip.id)

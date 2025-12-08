@@ -92,9 +92,20 @@ defmodule EarthscannerWeb.TripController do
 
         trip ->
           case Bookings.purchase_ticket(current_user, trip) do
-            {:ok, _booking} ->
+            {:ok, booking} ->
+              # Create booking notification
+              Earthscanner.Notifications.create_notification(%{
+                user_id: current_user.id,
+                message: build_booking_message(booking),
+                notification_type: "booking",
+                related_entity_id: trip.id
+              })
+
               conn
-              |> put_flash(:info, "Ticket purchased successfully!")
+              |> put_flash(
+                :info,
+                "Ticket purchased successfully! A confirmation has been sent to your notifications."
+              )
               |> redirect(to: ~p"/trips/#{trip_id}")
 
             {:error, :sold_out} ->
@@ -123,5 +134,12 @@ defmodule EarthscannerWeb.TripController do
       |> put_flash(:error, "You must be logged in as a regular user to purchase tickets.")
       |> redirect(to: ~p"/login")
     end
+  end
+
+  defp build_booking_message(booking) do
+    trip = booking.trip
+    departure_date = Calendar.strftime(trip.departure_time, "%b %d, %Y at %I:%M %p")
+
+    "Booking confirmed! #{trip.source_city} → #{trip.destination_city} on #{departure_date}. Price: €#{trip.price}"
   end
 end

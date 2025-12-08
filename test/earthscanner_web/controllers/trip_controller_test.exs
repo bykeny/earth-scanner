@@ -3,6 +3,7 @@ defmodule EarthscannerWeb.TripControllerTest do
 
   import Earthscanner.AccountsFixtures
   import Earthscanner.TripsFixtures
+  import Ecto.Query
 
   defp log_in_user(conn, user) do
     conn
@@ -371,5 +372,155 @@ defmodule EarthscannerWeb.TripControllerTest do
       # Should contain link to similar trip
       assert conn.resp_body =~ "href=\"/trips/#{similar_trip.id}\""
     end
+  end
+
+  describe "purchase with notifications" do
+    setup [:create_admin, :create_user, :create_trip]
+
+    test "creates notification on successful booking", %{conn: conn, user: user, trip: trip} do
+      conn =
+        conn
+        |> log_in_user(user)
+        |> post(~p"/trips/#{trip.id}/purchase")
+
+      # Check notification was created
+      notifications = Earthscanner.Notifications.list_user_notifications(user.id)
+      assert length(notifications) == 1
+
+      notification = List.first(notifications)
+      assert notification.notification_type == "booking"
+      assert notification.user_id == user.id
+      assert notification.related_entity_id == trip.id
+      assert String.contains?(notification.message, "Booking confirmed!")
+      assert String.contains?(notification.message, trip.source_city)
+      assert String.contains?(notification.message, trip.destination_city)
+      assert String.contains?(notification.message, "€")
+    end
+
+    test "notification message includes trip details", %{conn: conn, user: user, trip: trip} do
+      # FIXED: Removed unused conn assignment
+      conn
+      |> log_in_user(user)
+      |> post(~p"/trips/#{trip.id}/purchase")
+
+      notifications = Earthscanner.Notifications.list_user_notifications(user.id)
+      notification = List.first(notifications)
+
+      # Verify all required details are in message
+      assert String.contains?(notification.message, trip.source_city)
+      assert String.contains?(notification.message, trip.destination_city)
+      # Contains year
+      assert notification.message =~ ~r/\d{4}/
+      # Contains price with euro symbol
+      assert notification.message =~ ~r/€\d+/
+    end
+
+    test "no notification created on booking failure", %{conn: conn, user: user, trip: trip} do
+      # FIXED: Use pin operator ^ to interpolate trip.id variable
+      Earthscanner.Repo.update_all(
+        from(t in Earthscanner.Trips.Trip, where: t.id == ^trip.id),
+        set: [available_tickets: 0]
+      )
+
+      conn
+      |> log_in_user(user)
+      |> post(~p"/trips/#{trip.id}/purchase")
+
+      # Verify no notification was created
+      notifications = Earthscanner.Notifications.list_user_notifications(user.id)
+      assert length(notifications) == 0
+    end
+
+    test "flash message includes notification confirmation", %{conn: conn, user: user, trip: trip} do
+      conn =
+        conn
+        |> log_in_user(user)
+        |> post(~p"/trips/#{trip.id}/purchase")
+
+      assert get_flash(conn, :info) =~ "Ticket purchased successfully!"
+      assert get_flash(conn, :info) =~ "confirmation has been sent to your notifications"
+    end
+
+    test "multiple bookings create multiple notifications", %{
+      conn: conn,
+      user: user,
+      admin: admin
+    } do
+      # Create two trips
+      {:ok, trip1} =
+        Earthscanner.Trips.create_trip(%{
+          admin_id: admin.id,
+          source_city: "Tallinn",
+          destination_city: "Helsinki",
+          transportation_mean: "plane",
+          departure_time: ~U[2025-12-15 10:00:00Z],
+          arrival_time: ~U[2025-12-15 11:30:00Z],
+          price: 100,
+          co2_pollution: 50,
+          available_tickets: 10
+        })
+
+      {:ok, trip2} =
+        Earthscanner.Trips.create_trip(%{
+          admin_id: admin.id,
+          source_city: "Tallinn",
+          destination_city: "Riga",
+          transportation_mean: "bus",
+          departure_time: ~U[2025-12-20 14:00:00Z],
+          arrival_time: ~U[2025-12-20 18:00:00Z],
+          price: 50,
+          co2_pollution: 30,
+          available_tickets: 20
+        })
+
+      conn = log_in_user(conn, user)
+
+      post(conn, ~p"/trips/#{trip1.id}/purchase")
+      post(conn, ~p"/trips/#{trip2.id}/purchase")
+
+      notifications = Earthscanner.Notifications.list_user_notifications(user.id)
+      assert length(notifications) == 2
+
+      messages = Enum.map(notifications, & &1.message)
+      assert Enum.any?(messages, &String.contains?(&1, "Helsinki"))
+      assert Enum.any?(messages, &String.contains?(&1, "Riga"))
+    end
+  end
+
+  defp create_admin(_) do
+    admin =
+      Earthscanner.AccountsFixtures.admin_fixture(%{
+        username: "testadmin",
+        email: "testadmin@example.com"
+      })
+
+    %{admin: admin}
+  end
+
+  defp create_user(_) do
+    user =
+      Earthscanner.AccountsFixtures.user_fixture(%{
+        username: "testuser",
+        email: "testuser@example.com"
+      })
+
+    %{user: user}
+  end
+
+  defp create_trip(%{admin: admin}) do
+    {:ok, trip} =
+      Earthscanner.Trips.create_trip(%{
+        admin_id: admin.id,
+        source_city: "Tallinn",
+        destination_city: "Helsinki",
+        transportation_mean: "plane",
+        departure_time: ~U[2025-12-15 10:00:00Z],
+        arrival_time: ~U[2025-12-15 11:30:00Z],
+        price: 100,
+        co2_pollution: 50,
+        available_tickets: 10
+      })
+
+    %{trip: trip}
   end
 end
